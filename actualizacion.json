@@ -1,7 +1,7 @@
 {
-  "version": "1.7",
-  "url": "https://raw.githubusercontent.com/SrVerde/reloj-turnos-buckshot/36d11d151697bfb93f5efa6af1b3231dc34382c5/RelojTurnos/reloj_turnos.gd",
-  "sha256": "31a274e8d5295c7146b0b543e9602c0b1b0e8faa6f3ead2d8232266393f4ebd6",
-  "firma": "e8wf5o7C02eS2VX65t9uDP9yi3uHMGRyjqLNnjsqKjye0eoQssRdtWS+Jp6vnfU63szn1KmBMPtdmDA0EWWqp52w8SPqRZT629p6gnx1ZnHDLAOdBgaHQ/phv1r0AlcQJgc/iXfJfQLrS33eKwKdDS2kBRr8iEA5EMosbDCkHToD1/FLkP/kZ8p6xwM8eaEOlp6h+tStKHaBtKseaigmEpUKkv+rd1efCuFcOI2zGEIGBmLPjq60PktEznDKw5+Mm8wRv3yxcQw1m2lNZIuVVzkP9BIC3O1kF9cxztHYyUpbyJIlx2iST4aiVSGMSyjjfBqh2/i7v9jhWCWtvS45yObrpgcnM05qqP5+dJEv8yAfhs89rXQ2D3XoI0ihZo3txPgxJbId2WnK6IEA86reg8rHXZQWuc71JZaMbsjydtd3sM0YGezlWqZSM0pDNOLs7vpJUoeVnRPq5AP5cfX9Rfyi+3dAuRE2hUxA3CxiykxsxixkTWGj/+03S+C5xA3K",
-  "notas": "v1.7: actualizaciones automaticas firmadas, Relampago por defecto, preset competitivo, boton para abrir el mod, tecla configurable."
+  "version": "1.7.1",
+  "url": "https://raw.githubusercontent.com/SrVerde/reloj-turnos-buckshot/0e3216cec65b8d4999e12725e71bc2c1af35a80e/RelojTurnos/reloj_turnos.gd",
+  "sha256": "19504b97cd6cc88606543093a1fe3fea55ab82841d06d5104f7cb0c6a71b99fe",
+  "firma": "Ot6wdTCf16bVwm+M6kHNin5vLAGgRd7WIfcARkCRPrSq3txCBPPygTv8VY+LwMfaIfAiT9Xc5UGhF7zmD1uHtcj0/AvDPItv4tipq8ivTUyaxN6jLpGd9/tfqv7J93glFEQdOeS3slyEj9rv4J39ZdU7oJt7H18bIcjdSAWDI6A7oRqYjGnjRbCmqFSgOluYqch63Uk8x3PeiCiXKpvq+mArPluUa8J6wLU8vtpjtuIRHSM3h9UvcnAev6DlcV+H35nhVCuyUwxL1+xHQWZQdmGhKpJW2Amykii2r8YGeDT4jB/G1dAK00BahkpJdypetQYUwdvWPWmCp2UmlKjuOz9AliAzT0ouGBPe9+98pCup7/c05shqfox0Ir05IypoopuSfguOK3cUHeUBTuKAs7NJkdYkS4yxT4mtAZ7sHiOg3YGDwyTn2kpj/vbQQsaeG4SDBXmNe3nrfGdKnHR/7sUj2GoYp5FSF7rXkoZjSed/6Iq5XO1saTnCp8R/KOpg",
+  "notas": "v1.7.1: el mod queda completamente dormido fuera del menu principal, el lobby y la partida multijugador (modo un jugador intacto)."
 }

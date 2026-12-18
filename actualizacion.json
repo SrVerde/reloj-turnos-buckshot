@@ -1,7 +1,7 @@
 {
-  "version": "1.8.1",
-  "url": "https://raw.githubusercontent.com/SrVerde/reloj-turnos-buckshot/6eb9b2d52a248fb778356a82ac9f85c36fcfd137/RelojTurnos/reloj_turnos.gd",
-  "sha256": "69c9cd5201c9ef4997b7fe4ce3762b45555f5c0cb797166c3e77882c965803bc",
-  "firma": "f420JmXQM86MrD+8/4x8A60+E6noX715EdV52uq36TPFTkYR+g+n9Ucb9wgLm8URymlvS1DI/T7s3H6nwNkz8ariUXTbG2f41DIkPOHTgpWj91FuG4H5zYvDL/BYRfWnauMHfwRg4UUn4CvfvSV4lJmp67iPiDHZraEvWGKTIblhFllNdH6pGSBXCrGKt/eabfI7OZhYiw1buTR2mPGteKcSDgRYoApElnIG6Iw3AVOxUWrwjmum0npRjgtsoNCcWT1gMy8tyiaEZ01oAC1J0px3MpFbf9dGseYEOvAgU94AqUH+u6zM1GH6SU8ktcJ1rnXHPaKaooaDZZ5KxNlwzNDO1MsgYphWu0hZ457NUBy+49+RTza5vJa7IK3wKFG/eXKzT0l0PwPyiEQP1+pAzR25uRfPC1dSyN+RhSzZocnFKE1SENuDTRm181qkpKzQLpEkzdRKGpcO/dgtuwmgNuiSTdV8j4beMjSnH/EjIDZ8qEK8Es5I06BMn/n1U7P7",
-  "notas": "v1.8.1: boton MULTIPLAYER del menu principal en amarillo APG."
+  "version": "1.8.2",
+  "url": "https://raw.githubusercontent.com/SrVerde/reloj-turnos-buckshot/02b09f22b4cf5991462dadb85e1dac58daf0f229/RelojTurnos/reloj_turnos.gd",
+  "sha256": "892080d1377a68dfbea864541c7ff1ee8aa6ea0e90f2f914a4a0f92c79136421",
+  "firma": "ZqfzDrbmtHLvpb8Is+ES6ylsDpOWyhkBwaO24drgq7U8JpCRtlcSR0zq3ZIkN+wRKUujxetCyRJXhj0+40i9RHQsjHV1rr2HNxbB4qoI/nrT8C6h1ZkXAP2M4Pv/2733LfTAnLt8c7mNqHB8Ie16qL1VeYZv6t0INTDwXn3jseOvIsWggLOJfJeJv2/1V8p7bCaLykjgzQvLOXXtPmsXBkdq6tyRLUBCXqh83NkBHo4/KFu9ITpdh4VHd5/e0kDuKQdfozZc82qSoj18t3EqUiue3F13O3AEQv90LE77FVKLqItbMIqQdf3NFYQTjzK3IidvX0MO4C6zg1Yq54SaQSaxXyptcEQMyAXEEbt/a4WK8HsZuhWsNusfO4XBUeCAFT89Ebnjay9qJBrmIU7Fa0PK1O2WL/AJB21kmOw7/cVv0oTNCMkaPL8nx2A+5L1Vvh1e1JqJIY8GTasBFFcV2m2EIKPlKBJMASdbvTUqlO9IaFTjVa+3RRy+RrCp3Ixn",
+  "notas": "v1.8.2: APG COMPETITIVE EDITION en la pantalla de titulo; icono del reloj del lobby en amarillo."
 }

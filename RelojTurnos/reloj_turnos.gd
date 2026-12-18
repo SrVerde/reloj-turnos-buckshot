@@ -50,7 +50,7 @@ const CLAVE_LOBBY := "reloj_turnos"
 # El mod consulta este archivo en el GitHub de SrVerde. Solo instala una version
 # si su firma es valida con la clave publica de abajo (la privada solo la tiene
 # SrVerde en su PC) y el contenido descargado coincide con el hash firmado.
-const VERSION_MOD := "1.8.1"
+const VERSION_MOD := "1.8.2"
 const URL_MANIFIESTO := "https://raw.githubusercontent.com/SrVerde/reloj-turnos-buckshot/main/actualizacion.json"
 # Primero se pregunta a la API de GitHub (ve la version nueva al instante).
 # Para no abusar de su limite (60 consultas/hora por conexion):
@@ -1191,6 +1191,17 @@ func _montar_en_escena(esc: Node) -> void:
 	var mp := esc.get_node_or_null("Camera/dialogue UI/menu ui/main screen/button_multiplayer") as Label
 	if mp != null:
 		mp.add_theme_color_override("font_color", AMARILLO)
+	# "APG COMPETITIVE EDITION" encima de la version (abajo a la izquierda), con su misma letra.
+	var ver := esc.get_node_or_null("Camera/dialogue UI/menu ui/main screen/version") as Label
+	if ver != null and ver.get_parent().get_node_or_null("apg edition") == null:
+		var ed := ver.duplicate(0) as Label
+		ed.name = "apg edition"
+		ed.auto_translate = false
+		ed.text = "APG COMPETITIVE EDITION"
+		ed.position.y -= 16.0
+		ed.modulate = Color(1, 1, 1, 1)
+		ed.add_theme_color_override("font_color", AMARILLO)
+		ver.get_parent().add_child(ed)
 
 
 func _montar_lobby(esc: Node, home: Control) -> void:

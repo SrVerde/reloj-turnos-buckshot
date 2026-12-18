@@ -1,4 +1,4 @@
-RELOJ DE TURNOS v1.7.2 - mod para el multijugador de Buckshot Roulette
+RELOJ DE TURNOS v1.8.0 - mod para el multijugador de Buckshot Roulette
 Version del juego: Steam v2.2.0.6 (con otra version el mod se desactiva solo)
 ================================================================
 
@@ -22,20 +22,33 @@ QUE HACE
   como un disparo) y pasa el turno. Si era tu ultima vida, quedas fuera; si
   solo queda un jugador, gana la ronda.
 - Arriba a la derecha se ven los relojes de todos.
-- Solo funciona en el menu principal, el lobby y las partidas multijugador.
+- Solo funciona en el lobby y las partidas multijugador (y en el menu
+  principal solo para buscar actualizaciones, sin mostrar nada).
   En el modo de un jugador el mod no hace absolutamente nada.
+- Todo lo del mod se ve con la letra y el estilo de terminal del juego, pero
+  en AMARILLO (el de APG): lo verde es del juego, lo amarillo es del mod.
 
 AJUSTES
-En el menu principal y en el lobby, pulsa el boton RELOJ DE TURNOS (abajo a
-la izquierda) o la tecla F8. La tecla se puede cambiar (F6 a F10) o quitar
-en el propio menu, por si la usas para otra cosa (por ejemplo, Discord).
+Solo dentro del multijugador:
+- En el lobby: la fila amarilla "RELOJ DE TURNOS: ..." de la columna de
+  opciones (debajo de INVITAR AMIGOS / LIMITE DE JUGADORES). Esa misma fila
+  muestra las reglas de la sala, asi todos las ven antes de empezar.
+- En la partida: la fila amarilla RELOJ DE TURNOS del menu de pausa (Esc),
+  debajo de DESCONECTAR.
+- O la tecla F8. Se puede cambiar (F6 a F10) o quitar en la propia pantalla,
+  por si la usas para otra cosa (por ejemplo, Discord).
+La pantalla del mod sigue el estilo de PERSONALIZAR LOS AJUSTES DE LA
+PARTIDA: casillas [-] [+] para los numeros, [<] [>] para elegir opciones.
+Manten pulsado [-] o [+] para que avance rapido. VOLVER (o Esc) la cierra.
 - PARTIDA (los decide el anfitrion): activar/desactivar el reloj, bolsa de
   tiempo, incremento, prorroga por turno, vidas que se pierden, gracia al
-  recuperar el control y si la bolsa se rellena cada ronda. Tres modos de un clic:
+  recuperar el control y si la bolsa se rellena cada ronda. MODO cambia entre
+  tres combinaciones de un clic:
      Relampago     30 s + 2 s, prorroga 5 s   (por defecto)
      Recomendado   45 s + 3 s, prorroga 8 s
-     Holgado       60 s + 5 s, prorroga 10 s Si no eres el anfitrion, ves sus ajustes pero no los cambias.
-- SALA: boton "Aplicar preset competitivo" (solo el anfitrion, en el lobby).
+     Holgado       60 s + 5 s, prorroga 10 s
+  Si no eres el anfitrion, ves sus ajustes pero no los cambias.
+- APLICAR EL PRESET COMPETITIVO A LA SALA (solo el anfitrion, en el lobby).
   Rellena la personalizacion de la sala del propio juego con:
      Ronda 1: 3 vidas, 0 objetos por carga (sin reparto: pura deduccion)
      Ronda 2: 4 vidas, 2 objetos por carga
@@ -46,27 +59,28 @@ en el propio menu, por si la usas para otra cosa (por ejemplo, Discord).
   revisar o retocar alli. El juego lo recuerda hasta que lo cierras.
 - PERSONAL: mostrar u ocultar los relojes, que hacer con el puntero cuando
   el juego lo oculta (siempre visible, puntito o como el juego) y la tecla
-  para abrir el menu.
-Los cambios se guardan solos en reloj_turnos.cfg. Durante la partida estan
-bloqueados (la tecla solo muestra un aviso).
-En el lobby, junto al boton, todos ven las reglas del anfitrion antes de
-empezar.
+  para abrir la pantalla del mod, y las actualizaciones.
+Los cambios se guardan solos en reloj_turnos.cfg. Durante la partida los de
+la partida estan bloqueados (los personales se pueden cambiar).
+A la derecha de la pantalla se explican en palabras las reglas que hay.
 
 ACTUALIZACIONES AUTOMATICAS
 Desde la v1.7 el mod se actualiza solo. Al abrir el juego (y al volver al
 menu principal, como mucho cada 30 min) consulta
   https://github.com/SrVerde/reloj-turnos-buckshot
 y si hay una version nueva la descarga y la deja lista para la proxima vez
-que abras el juego (veras "v1.x instalada: reinicia el juego"). En el menu
-del mod tambien hay un boton "Buscar ahora".
+que abras el juego (en el lobby, a la derecha, veras en amarillo "MOD V1.X
+INSTALADO: REINICIA EL JUEGO"). En la pantalla del mod tambien esta BUSCAR
+ACTUALIZACIONES.
 - Para no abusar de GitHub: cada PC pregunta como mucho 10 veces por hora y
   con 60 s entre consultas; si no hay cambios GitHub responde "sin cambios"
   (no cuenta para su limite) y si GitHub pide esperar, el mod espera.
 - Solo instala versiones FIRMADAS con la clave de SrVerde. Si alguien
   cambiara el archivo en GitHub o por el camino, la firma no cuadraria y el
   mod lo ignoraria. La clave publica esta dentro de reloj_turnos.gd.
-- Se puede cambiar en el menu del mod: Automaticas (por defecto), Preguntar
-  antes (aparece un boton ACTUALIZAR) o Desactivadas.
+- Se puede cambiar en la pantalla del mod: Automaticas (por defecto),
+  Preguntar antes (en el lobby aparece "ACTUALIZAR EL MOD A V1.X") o
+  Desactivadas.
 - Lo unico que sale de tu PC es esa consulta a GitHub.
 - Se guarda una copia de la version anterior: reloj_turnos.gd.anterior
 

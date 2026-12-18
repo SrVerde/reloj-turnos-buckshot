@@ -5,7 +5,7 @@ Reloj de ajedrez para los turnos del multijugador de **Buckshot Roulette** (Stea
 - Cada jugador tiene una **bolsa de tiempo por ronda** (por defecto 30 s) y gana **+2 s** al terminar cada turno.
 - El reloj solo corre cuando tienes el control: se para en disparos, animaciones, recarga y reparto, y hay 0,5 s de gracia al recuperar el control.
 - Sin bolsa entras en **prórroga** (5 s por turno). Si la agotas, **pierdes una vida** y pasa el turno.
-- Menú propio (botón **RELOJ DE TURNOS** abajo a la izquierda, o F8): modos Relámpago / Recomendado / Holgado, **preset competitivo** para la sala, puntero visible y más.
+- Pantalla propia con el estilo de terminal del juego, **en amarillo APG** para distinguir lo del mod: se abre desde la fila amarilla **RELOJ DE TURNOS** del lobby, desde el menu de pausa de la partida o con F8. Modos Relámpago / Recomendado / Holgado, **preset competitivo** para la sala, puntero visible y más.
 - **Todos los jugadores de la sala necesitan el mod.** Con el mod solo puedes entrar en salas de gente que también lo tenga.
 
 ## Instalar

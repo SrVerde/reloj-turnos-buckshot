@@ -27,10 +27,13 @@ extends Node
 #     la version que el juego compara al unirse: con mod solo podras jugar con
 #     gente que tambien lo tenga (y sin mod, con gente sin mod).
 #
-#  Ajustes: pulsa F8 en el menu principal o en el lobby. El anfitrion decide
-#  los de la partida (y la sala los ve abajo a la izquierda antes de empezar);
-#  cada uno puede ocultar los relojes en su pantalla. Se guardan en
-#  reloj_turnos.cfg. Durante la partida estan bloqueados.
+#  Ajustes: solo dentro del multijugador. En el lobby, la fila amarilla
+#  "RELOJ DE TURNOS" de la columna de opciones (o la tecla elegida, F8 por
+#  defecto) abre la pantalla del mod; en la partida, la fila amarilla del menu
+#  de pausa. El anfitrion decide los de la partida (la sala los ve en esa
+#  fila antes de empezar); cada uno decide los personales. Se guardan en
+#  reloj_turnos.cfg. Durante la partida los de la partida estan bloqueados.
+#  La interfaz usa la fuente y la composicion del juego, en amarillo APG.
 #
 #  Actualizaciones: busca versiones nuevas en el GitHub de SrVerde y solo
 #  instala las firmadas con su clave (ver "Actualizador" mas abajo).
@@ -47,7 +50,7 @@ const CLAVE_LOBBY := "reloj_turnos"
 # El mod consulta este archivo en el GitHub de SrVerde. Solo instala una version
 # si su firma es valida con la clave publica de abajo (la privada solo la tiene
 # SrVerde en su PC) y el contenido descargado coincide con el hash firmado.
-const VERSION_MOD := "1.7.2"
+const VERSION_MOD := "1.8.0"
 const URL_MANIFIESTO := "https://raw.githubusercontent.com/SrVerde/reloj-turnos-buckshot/main/actualizacion.json"
 # Primero se pregunta a la API de GitHub (ve la version nueva al instante).
 # Para no abusar de su limite (60 consultas/hora por conexion):
@@ -161,39 +164,8 @@ var datos := {}
 var ms_datos := 0
 var ultimo_texto_lobby := ""
 
-# --- Interfaz ---
-var capa: CanvasLayer
-var caja: VBoxContainer
-var aviso: Label
-var t_aviso := 0.0
-var puntito: Control         # punto donde esta el raton cuando el juego oculta el puntero
-var barra: HBoxContainer     # boton "Reloj de turnos" + reglas, abajo a la izquierda
-var btn_abrir: Button
-var btn_act: Button
-var lbl_act: Label
-var opt_act: OptionButton
-var lbl_estado_act: Label
-var btn_buscar: Button
-var btn_cerrar: Button
-var opt_tecla: OptionButton
-var pista: Label             # linea con las reglas, abajo a la izquierda en el lobby
-var fondo: ColorRect         # menu de ajustes (F8)
-var estado_menu: Label
-var chk_activado: CheckBox
-var spin_bolsa: SpinBox
-var lbl_bolsa_min: Label
-var spin_prorroga: SpinBox
-var spin_incremento: SpinBox
-var botones_modo: Array = []
-var spin_vidas: SpinBox
-var chk_rellenar: CheckBox
-var chk_mostrar: CheckBox
-var opt_puntero: OptionButton
-var btn_preset: Button
-var lbl_preset: Label
-var spin_gracia: SpinBox
-var btn_restaurar: Button
-var refrescando_menu := false
+# --- Interfaz: ver la seccion "Interfaz" mas abajo ---
+
 
 
 func _ready() -> void:
@@ -281,7 +253,7 @@ func _espera_api() -> int:
 
 func _buscar_actualizacion(manual := false) -> void:
 	if cfg_actualizaciones == "desactivadas" and not manual:
-		act_estado = "Busqueda automatica desactivada."
+		act_estado = "Búsqueda automática desactivada."
 		return
 	if act_buscando or act_descargando or act_instalada != "":
 		return
@@ -348,20 +320,20 @@ func _al_recibir_respuesta(por_api: bool, resultado: int, codigo: int, cab: Pack
 
 func _al_recibir_manifiesto(resultado: int, codigo: int, cuerpo: PackedByteArray) -> void:
 	if resultado != HTTPRequest.RESULT_SUCCESS or codigo != 200:
-		act_estado = "No se pudo comprobar (sin conexion?)."
+		act_estado = "No se pudo comprobar (¿sin conexión?)."
 		print("[reloj_turnos] Actualizaciones: error de red ", resultado, "/", codigo)
 		return
 	var m = JSON.parse_string(cuerpo.get_string_from_utf8())
 	if typeof(m) != TYPE_DICTIONARY or not m.has_all(["version", "url", "sha256", "firma"]):
-		act_estado = "Respuesta de actualizacion no valida."
+		act_estado = "Respuesta de actualización no válida."
 		return
 	var version := str(m["version"])
 	if not _version_mayor(version, VERSION_MOD):
-		act_estado = "al dia."
+		act_estado = "al día."
 		return
 	if not _firma_valida(version, str(m["sha256"]), str(m["firma"])) \
 			or not str(m["url"]).begins_with(PREFIJO_DESCARGAS):
-		act_estado = "Se ignoro una actualizacion con firma NO valida."
+		act_estado = "Se ignoró una actualización con firma NO válida."
 		print("[reloj_turnos] AVISO: manifiesto de actualizacion con firma no valida. Ignorado.")
 		return
 	act_pendiente = m
@@ -369,7 +341,7 @@ func _al_recibir_manifiesto(resultado: int, codigo: int, cuerpo: PackedByteArray
 	if cfg_actualizaciones == "automaticas":
 		_descargar_actualizacion()
 	else:
-		act_estado = "hay una version nueva: %s." % version
+		act_estado = "hay una versión nueva: %s." % version
 
 
 func _firma_valida(version: String, sha256: String, firma_b64: String) -> bool:
@@ -387,7 +359,7 @@ func _descargar_actualizacion() -> void:
 	if act_pendiente.is_empty() or act_descargando or act_instalada != "":
 		return
 	act_descargando = true
-	act_estado = "Descargando la version %s..." % str(act_pendiente["version"])
+	act_estado = "Descargando la versión %s..." % str(act_pendiente["version"])
 	var http := HTTPRequest.new()
 	http.timeout = 30.0
 	add_child(http)
@@ -396,14 +368,14 @@ func _descargar_actualizacion() -> void:
 		_al_recibir_archivo(resultado, codigo, cuerpo))
 	if http.request(str(act_pendiente["url"])) != OK:
 		act_descargando = false
-		act_estado = "No se pudo descargar la actualizacion."
+		act_estado = "No se pudo descargar la actualización."
 
 
 func _al_recibir_archivo(resultado: int, codigo: int, cuerpo: PackedByteArray) -> void:
 	act_descargando = false
 	var version := str(act_pendiente["version"])
 	if resultado != HTTPRequest.RESULT_SUCCESS or codigo != 200 or cuerpo.is_empty():
-		act_estado = "Fallo la descarga de la version %s." % version
+		act_estado = "Falló la descarga de la versión %s." % version
 		return
 	var hc := HashingContext.new()
 	hc.start(HashingContext.HASH_SHA256)
@@ -417,12 +389,12 @@ func _al_recibir_archivo(resultado: int, codigo: int, cuerpo: PackedByteArray) -
 	DirAccess.copy_absolute(ruta, anterior)
 	var f := FileAccess.open(ruta, FileAccess.WRITE)
 	if f == null:
-		act_estado = "No se pudo escribir la actualizacion (permisos de la carpeta?)."
+		act_estado = "No se pudo escribir la actualización (¿permisos de la carpeta?)."
 		return
 	f.store_buffer(cuerpo)
 	f.close()
 	act_instalada = version
-	act_estado = "Version %s instalada. Reinicia el juego para usarla." % version
+	act_estado = "Versión %s instalada. Reinicia el juego para usarla." % version
 	print("[reloj_turnos] Actualizado a la version ", version, ". Se usara al reiniciar el juego.")
 	if aviso != null:
 		_mostrar_aviso("RELOJ DE TURNOS ACTUALIZADO A v%s: REINICIA EL JUEGO" % version)
@@ -491,10 +463,12 @@ func _al_cambiar_escena(esc: Node) -> void:
 	lobby = null
 	personalizacion = null
 	menu_principal = null
-	_cerrar_menu()
+	pantalla = null
+	repetir_accion = Callable()
 	puntero_forzado = false
 	if puntito != null:
 		puntito.visible = false
+	_ocultar_relojes()
 	capa.visible = escena_activa
 	if escena_activa and nombre.ends_with("menu") and escena_actual != null \
 			and _ahora() - int(est["ultima_revision"]) >= SEGUNDOS_ENTRE_REVISIONES_AUTO:
@@ -587,7 +561,7 @@ func _process(delta: float) -> void:
 	_actualizar_puntero()
 
 	if gs == null or not en_sala:
-		caja.visible = false
+		_ocultar_relojes()
 		_pintar_aviso(delta)
 		return
 
@@ -610,7 +584,7 @@ var puntero_forzado := false
 func _actualizar_puntero() -> void:
 	var cursor = null
 	var mi_turno := false
-	if gs != null and not fondo.visible:
+	if gs != null and not menu_abierto():
 		for p in _propiedades():
 			if p != null and is_instance_valid(p) and bool(p.is_active):
 				cursor = p.get("cursor")
@@ -918,68 +892,66 @@ func _aplicar_evento(ev: Dictionary) -> void:
 	if bool(ev.get("final", false)):
 		p.shotgun.CheckIfFinalShot()
 		p.ResetLastAliveProperty()
-	_mostrar_aviso("%s SE QUEDO SIN TIEMPO  (-%d)" % [str(p.user_name).to_upper(), dano])
+	_mostrar_aviso("%s SE QUEDÓ SIN TIEMPO  (-%d)" % [str(p.user_name).to_upper(), dano])
+# =============================================================================
+#  Interfaz con el estilo del juego (texto de terminal, fuente "fake receipt")
+#  en el amarillo de APG para distinguir lo del mod de lo del juego.
+#  Solo existe dentro del multijugador:
+#   - Lobby: una fila mas en la columna de opciones ("RELOJ DE TURNOS: ...")
+#     que abre la pantalla del mod, y una fila a la derecha si hay actualizacion.
+#   - Partida: una fila mas en el menu de pausa (debajo de DESCONECTAR).
+# =============================================================================
+const AMARILLO := Color(1.0, 0.835, 0.329)       # #FFD554, el amarillo de APG
+const ROJO_URGENTE := Color(1.0, 0.33, 0.27)
+const RUTA_FUENTE := "res://fonts/fake receipt.otf"
+const RUTA_FUENTE_SIMBOLOS := "res://fonts/fonts language/RobotoSlab-Medium_cyrillic.ttf"
+const RUTA_TEMA_BOTON := "res://misc/button_theme1.tres"
+const RUTA_TEX_CAJA := "res://multiplayer/textures/green1.png"
+const RUTA_TEX_MARCA := "res://multiplayer/misc/mp_icon checkmark.png"
+const NOMBRES_MODO := {"Relampago": "RELÁMPAGO", "Recomendado": "RECOMENDADO", "Holgado": "HOLGADO"}
+const NOMBRES_PUNTERO_UI := ["SIEMPRE VISIBLE", "PUNTITO", "COMO EL JUEGO"]
+const NOMBRES_ACTUALIZACION_UI := ["AUTOMÁTICAS", "PREGUNTAR ANTES", "DESACTIVADAS"]
+# Medidas del juego (sacadas de sus escenas, pantalla de 960x540).
+const ESCALA_FILA_LOBBY := Vector2(0.298967, 0.46341)      # INVITAR AMIGOS, COPIAR EL ID...
+const ESCALA_TITULO := Vector2(0.504347, 0.83018)          # NUMERO DE RONDAS
+const ESCALA_FILA := Vector2(0.414424, 0.682162)           # SALTAR INTRODUCCION
+const ESCALA_SECCION := Vector2(0.418573, 0.682162)        # DISTRIBUCION DE OBJETOS
+const ESCALA_NOTA := Vector2(0.287467, 0.488481)           # (MAX. POR JUGADOR, ...)
+const ESCALA_ACCION := Vector2(0.353604, 0.600272)         # RESTABLECER VALORES...
+const ESCALA_CONSOLA := Vector2(0.294825, 0.473568)        # consola de ajustes de la derecha
+const ESCALA_CAJA := 1.55971
+const ESCALA_RELOJ := Vector2(0.30, 0.46)
+const SEPARACION_FILAS_LOBBY := 21.0
+
+var capa: CanvasLayer
+var aviso: Label
+var t_aviso := 0.0
+var puntito: Control          # punto donde esta el raton cuando el juego oculta el puntero
+var relojes_ui: Array = []    # etiquetas de los relojes durante la partida
+
+var fuente: Font = null
+var fuente_simbolos: Font = null
+var tema_boton: Theme = null
+var tex_caja: Texture2D = null
+var tex_marca: Texture2D = null
+var tex_icono_reloj: Texture2D = null
+
+var pantalla: Control = null      # pantalla de ajustes del mod (dentro del lobby o del menu de pausa)
+var w := {}                       # piezas de la pantalla que se refrescan
+var fila_lobby: Label = null      # "RELOJ DE TURNOS: ..." en la columna del lobby
+var fila_act_lobby: Label = null  # "ACTUALIZAR EL MOD A ..." a la derecha del lobby
+var fila_pausa: Label = null      # "RELOJ DE TURNOS" en el menu de pausa de la partida
+var menu_pausa: Control = null    # "main ui/in game lobby ui" de la partida
+var raiz_ui_escena: Node = null   # escena donde se montaron las filas
+var repetir_accion := Callable()
+var repetir_t := 0.0
 
 
-# =============================================================================
-#  Interfaz: relojes arriba a la derecha y aviso al centro
-# =============================================================================
 func _crear_interfaz() -> void:
+	_cargar_recursos()
 	capa = CanvasLayer.new()
 	capa.layer = 100
 	add_child(capa)
-
-	caja = VBoxContainer.new()
-	caja.anchor_left = 1.0
-	caja.anchor_right = 1.0
-	caja.offset_left = -240.0
-	caja.offset_right = -10.0
-	caja.offset_top = 8.0
-	caja.alignment = BoxContainer.ALIGNMENT_BEGIN
-	caja.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	caja.visible = false
-	capa.add_child(caja)
-
-	barra = HBoxContainer.new()
-	barra.anchor_top = 1.0
-	barra.anchor_bottom = 1.0
-	barra.offset_left = 8.0
-	barra.offset_top = -28.0
-	barra.offset_bottom = -6.0
-	barra.add_theme_constant_override("separation", 8)
-	barra.visible = false
-	capa.add_child(barra)
-	btn_abrir = _boton("RELOJ DE TURNOS")
-	btn_abrir.custom_minimum_size = Vector2(0, 20)
-	btn_abrir.add_theme_font_size_override("font_size", 10)
-	btn_abrir.focus_mode = Control.FOCUS_NONE
-	for estado in ["normal", "hover", "pressed"]:
-		var st := StyleBoxFlat.new()
-		st.bg_color = Color(0.1, 0.02, 0.02, 0.85) if estado != "hover" else Color(0.35, 0.06, 0.05, 0.95)
-		st.border_color = Color(0.85, 0.2, 0.15)
-		st.set_border_width_all(1)
-		st.set_corner_radius_all(2)
-		st.content_margin_left = 6
-		st.content_margin_right = 6
-		btn_abrir.add_theme_stylebox_override(estado, st)
-	btn_abrir.pressed.connect(_abrir_menu)
-	barra.add_child(btn_abrir)
-	btn_act = _boton("ACTUALIZAR")
-	btn_act.custom_minimum_size = Vector2(0, 20)
-	btn_act.add_theme_font_size_override("font_size", 10)
-	btn_act.add_theme_color_override("font_color", Color(0.5, 1.0, 0.55))
-	btn_act.pressed.connect(_descargar_actualizacion)
-	btn_act.visible = false
-	barra.add_child(btn_act)
-	lbl_act = Label.new()
-	_estilo(lbl_act, 10, Color(0.5, 1.0, 0.55))
-	lbl_act.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	lbl_act.visible = false
-	barra.add_child(lbl_act)
-	pista = Label.new()
-	_estilo(pista, 10, Color(1, 1, 1, 0.85))
-	pista.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	barra.add_child(pista)
 
 	puntito = Control.new()
 	puntito.size = Vector2(10, 10)
@@ -990,28 +962,429 @@ func _crear_interfaz() -> void:
 		puntito.draw_circle(Vector2(5, 5), 2.2, Color(1, 1, 1, 0.9)))
 	capa.add_child(puntito)
 
-	_crear_menu()
-
-	aviso = Label.new()
-	aviso.anchor_left = 0.0
-	aviso.anchor_right = 1.0
-	aviso.anchor_top = 0.3
-	aviso.anchor_bottom = 0.3
+	aviso = _etiqueta(capa, "", Vector2(0, 150), ESCALA_SECCION, 39, 0)
+	aviso.size = Vector2(960.0 / ESCALA_SECCION.x, 60)
 	aviso.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	aviso.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_estilo(aviso, 20, Color(1.0, 0.35, 0.3))
+	_contorno_oscuro(aviso, 12)
 	aviso.visible = false
-	capa.add_child(aviso)
 
 
-func _estilo(l: Label, tam: int, color: Color) -> void:
+func _cargar_recursos() -> void:
+	fuente = load(RUTA_FUENTE) if ResourceLoader.exists(RUTA_FUENTE) else null
+	fuente_simbolos = load(RUTA_FUENTE_SIMBOLOS) if ResourceLoader.exists(RUTA_FUENTE_SIMBOLOS) else null
+	tema_boton = load(RUTA_TEMA_BOTON) if ResourceLoader.exists(RUTA_TEMA_BOTON) else null
+	tex_caja = _amarillear(load(RUTA_TEX_CAJA) if ResourceLoader.exists(RUTA_TEX_CAJA) else null, 3)
+	tex_marca = _amarillear(load(RUTA_TEX_MARCA) if ResourceLoader.exists(RUTA_TEX_MARCA) else null, 0)
+	tex_icono_reloj = _crear_icono_reloj()
+
+
+# Recolorea una textura del juego (verde o blanca) al amarillo, conservando su forma.
+func _amarillear(tex: Texture2D, tam_si_falta: int) -> Texture2D:
+	var img: Image = tex.get_image() if tex != null else null
+	if img == null:
+		if tam_si_falta <= 0:
+			return null
+		img = Image.create(tam_si_falta, tam_si_falta, false, Image.FORMAT_RGBA8)
+		img.fill(Color.WHITE)
+	else:
+		if img.is_compressed():
+			img.decompress()
+		img.convert(Image.FORMAT_RGBA8)
+	for y in img.get_height():
+		for x in img.get_width():
+			var c := img.get_pixel(x, y)
+			var v := maxf(c.r, maxf(c.g, c.b))
+			img.set_pixel(x, y, Color(AMARILLO.r * v, AMARILLO.g * v, AMARILLO.b * v, c.a))
+	return ImageTexture.create_from_image(img)
+
+
+# Icono de reloj con el mismo trazo que los iconos del lobby (persona, documento...).
+func _crear_icono_reloj() -> Texture2D:
+	var n := 128
+	var img := Image.create(n, n, false, Image.FORMAT_RGBA8)
+	var centro := Vector2(64, 66)
+	for y in n:
+		for x in n:
+			var p := Vector2(x + 0.5, y + 0.5)
+			var d := p.distance_to(centro)
+			var a := 0.0
+			if absf(d - 46.0) <= 5.5:
+				a = 1.0
+			# manecillas: hacia las 12 y hacia las 3
+			if absf(p.x - centro.x) <= 5.5 and p.y <= centro.y + 5.5 and p.y >= centro.y - 30.0:
+				a = 1.0
+			if absf(p.y - centro.y) <= 5.5 and p.x >= centro.x - 5.5 and p.x <= centro.x + 24.0:
+				a = 1.0
+			# boton de arriba
+			if absf(p.x - centro.x) <= 9.0 and p.y >= 6.0 and p.y <= 15.0:
+				a = 1.0
+			if a > 0.0:
+				img.set_pixel(x, y, Color(1, 1, 1, 1))
+	return ImageTexture.create_from_image(img)
+
+
+func _etiqueta(padre: Node, texto: String, pos: Vector2, escala: Vector2, tam: int, borde: int) -> Label:
+	var l := Label.new()
+	l.auto_translate = false
+	l.text = texto
+	l.position = pos
+	l.scale = escala
+	if fuente != null:
+		l.add_theme_font_override("font", fuente)
 	l.add_theme_font_size_override("font_size", tam)
-	l.add_theme_color_override("font_color", color)
-	l.add_theme_color_override("font_outline_color", Color.BLACK)
-	l.add_theme_constant_override("outline_size", 4)
+	l.add_theme_color_override("font_color", AMARILLO)
+	if borde > 0:
+		l.add_theme_color_override("font_outline_color", AMARILLO)
+		l.add_theme_constant_override("outline_size", borde)
 	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	padre.add_child(l)
+	return l
 
 
+func _contorno_oscuro(l: Label, grosor: int) -> void:
+	l.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.85))
+	l.add_theme_constant_override("outline_size", grosor)
+
+
+# Hace pulsable un elemento como los botones del juego: al pasar el raton se
+# queda a media opacidad, suena y cambia el puntero.
+func _pulsable(elemento: Control, accion: Callable, repetir := false, ajuste := Rect2()) -> Button:
+	var b := Button.new()
+	b.flat = true
+	b.focus_mode = Control.FOCUS_NONE
+	if tema_boton != null:
+		b.theme = tema_boton
+	b.set_anchors_preset(Control.PRESET_FULL_RECT)
+	b.offset_left = ajuste.position.x
+	b.offset_top = ajuste.position.y
+	b.offset_right = ajuste.size.x
+	b.offset_bottom = ajuste.size.y
+	b.mouse_default_cursor_shape = Control.CURSOR_ARROW
+	if repetir:
+		b.action_mode = BaseButton.ACTION_MODE_BUTTON_PRESS
+	b.mouse_entered.connect(func():
+		if b.disabled:
+			return
+		elemento.modulate.a = 0.5
+		_sonido("hover")
+		_puntero_juego("hover"))
+	b.mouse_exited.connect(func():
+		elemento.modulate.a = 1.0 if not b.disabled else elemento.modulate.a
+		if repetir:
+			repetir_accion = Callable()
+		_puntero_juego("point"))
+	b.pressed.connect(func():
+		_sonido("press")
+		accion.call())
+	if repetir:
+		b.button_down.connect(func():
+			repetir_accion = accion
+			repetir_t = -0.3)
+		b.button_up.connect(func(): repetir_accion = Callable())
+	elemento.add_child(b)
+	return b
+
+
+func _sonido(cual: String) -> void:
+	var esc := get_tree().current_scene
+	if esc == null:
+		return
+	var sp = null
+	if esc.has_node("speaker_" + cual):
+		sp = esc.get_node("speaker_" + cual)
+	else:
+		var inter := esc.get_node_or_null("standalone managers/interactions/interaction intermediary")
+		if inter != null:
+			sp = inter.get("speaker_button_" + cual)
+	if sp != null and is_instance_valid(sp) and sp.has_method("play"):
+		sp.play()
+
+
+func _puntero_juego(imagen: String) -> void:
+	var esc := get_tree().current_scene
+	if esc == null:
+		return
+	var cursor = esc.get_node_or_null("standalone managers/cursor manager")
+	if cursor == null:
+		var inter := esc.get_node_or_null("standalone managers/interactions/interaction intermediary")
+		var props = inter.get("intermed_properties") if inter != null else null
+		cursor = props.get("cursor") if props != null else null
+	if cursor != null and is_instance_valid(cursor) and cursor.has_method("SetCursorImage"):
+		cursor.SetCursorImage(imagen)
+
+
+# Caja de 13x14 con un simbolo (- + < >) o una marca, como las de PERSONALIZAR.
+func _caja(padre: Node, pos: Vector2, simbolo: String, accion: Callable, repetir := false) -> NinePatchRect:
+	var c := NinePatchRect.new()
+	c.texture = tex_caja
+	c.draw_center = false
+	c.patch_margin_left = 1
+	c.patch_margin_top = 1
+	c.patch_margin_right = 1
+	c.patch_margin_bottom = 1
+	c.position = pos
+	c.size = Vector2(13, 14)
+	c.scale = Vector2(ESCALA_CAJA, ESCALA_CAJA)
+	c.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	padre.add_child(c)
+	if simbolo == "marca":
+		var m := TextureRect.new()
+		m.texture = tex_marca
+		m.position = Vector2(1.28, 1.28)
+		m.size = Vector2(47, 47)
+		m.scale = Vector2(0.228749, 0.2417)
+		m.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		m.name = "marca"
+		c.add_child(m)
+	else:
+		var s := Label.new()
+		s.auto_translate = false
+		s.text = simbolo
+		if fuente_simbolos != null:
+			s.add_theme_font_override("font", fuente_simbolos)
+		s.add_theme_font_size_override("font_size", 171)
+		s.add_theme_color_override("font_color", AMARILLO)
+		s.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		s.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		s.size = Vector2(191, 230)
+		s.position = Vector2(0, -0.64)
+		s.scale = Vector2(0.06707, 0.06572)
+		s.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		c.add_child(s)
+	var b := _pulsable(c, accion, repetir)
+	c.set_meta("boton", b)
+	return c
+
+
+func _activar(elemento: Control, activo: bool) -> void:
+	if elemento == null:
+		return
+	var b = elemento.get_meta("boton", null)
+	if b != null:
+		b.disabled = not activo
+		b.mouse_filter = Control.MOUSE_FILTER_STOP if activo else Control.MOUSE_FILTER_IGNORE
+	elemento.modulate.a = 1.0 if activo else 0.3
+
+
+# -----------------------------------------------------------------------------
+#  Montaje en las escenas del multijugador
+# -----------------------------------------------------------------------------
+func _montar_en_escena(esc: Node) -> void:
+	fila_lobby = null
+	fila_act_lobby = null
+	fila_pausa = null
+	menu_pausa = null
+	pantalla = null
+	w = {}
+	raiz_ui_escena = esc
+	if esc == null:
+		return
+	var home := esc.get_node_or_null("ui/ui parent main/ui parent_lobby home") as Control
+	if home != null:
+		_montar_lobby(esc, home)
+		return
+	var pausa := esc.get_node_or_null("main ui/in game lobby ui") as Control
+	if pausa != null:
+		_montar_pausa(pausa)
+
+
+func _montar_lobby(esc: Node, home: Control) -> void:
+	# Fila en la columna de opciones (debajo de la ultima visible).
+	fila_lobby = _etiqueta(home, "RELOJ DE TURNOS", Vector2(152, 508), ESCALA_FILA_LOBBY, 39, 2)
+	fila_lobby.size = Vector2(26, 58)
+	fila_lobby.name = "apg reloj de turnos"
+	var icono := TextureRect.new()
+	icono.texture = tex_icono_reloj
+	icono.position = Vector2(-76.9312, 6.47363)
+	icono.size = Vector2(128, 128)
+	icono.scale = Vector2(0.136076 * 4.0, 0.0909865 * 4.0)
+	icono.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	fila_lobby.add_child(icono)
+	_pulsable(fila_lobby, _abrir_menu, false, Rect2(0, 6, 0, 3))
+
+	# Fila a la derecha (encima de ENCUENTRA JUGADORES) para las actualizaciones.
+	var der := home.get_node_or_null("Control")
+	if der != null:
+		fila_act_lobby = _etiqueta(der, "", Vector2(-981, 389), Vector2.ONE, 39, 2)
+		fila_act_lobby.layout_direction = Control.LAYOUT_DIRECTION_RTL
+		fila_act_lobby.size = Vector2(26, 50)
+		fila_act_lobby.pivot_offset = Vector2(541, 0)
+		fila_act_lobby.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		fila_act_lobby.visible = false
+		_pulsable(fila_act_lobby, _pulsar_fila_actualizacion, false, Rect2(-69, 0, 0, 0))
+
+	var padre := esc.get_node_or_null("ui/ui parent main")
+	if padre != null:
+		pantalla = _construir_pantalla(padre)
+
+
+func _montar_pausa(pausa: Control) -> void:
+	menu_pausa = pausa
+	var ref := pausa.get_node_or_null("button disconnect label") as Label
+	var pos := Vector2(75, 498)
+	var escala := Vector2(0.121631, 0.173907)
+	if ref != null:
+		pos = ref.position + Vector2(0, 32)
+		escala = ref.scale
+	fila_pausa = _etiqueta(pausa, "RELOJ DE TURNOS", pos, escala, 166, 0)
+	fila_pausa.size = Vector2(112, 204)
+	fila_pausa.name = "apg reloj de turnos"
+	_pulsable(fila_pausa, _abrir_menu, false, Rect2(0, 35, 0, -31))
+	pantalla = _construir_pantalla(pausa)
+
+
+# Pantalla de ajustes, con la misma composicion que PERSONALIZAR LOS AJUSTES DE LA PARTIDA.
+func _construir_pantalla(padre: Node) -> Control:
+	var p := Control.new()
+	p.name = "apg pantalla reloj de turnos"
+	p.position = Vector2.ZERO
+	p.size = Vector2(960, 540)
+	p.visible = false
+	padre.add_child(p)
+	var negro := ColorRect.new()
+	negro.color = Color(0, 0, 0, 1)
+	negro.position = Vector2(-20, -20)
+	negro.size = Vector2(1000, 580)
+	negro.mouse_filter = Control.MOUSE_FILTER_STOP
+	p.add_child(negro)
+
+	# Cabecera: [<][>] MODO
+	w["modo_menos"] = _caja(p, Vector2(129, 45), "<", func(): _ciclar_modo(-1))
+	w["modo_mas"] = _caja(p, Vector2(154, 45), ">", func(): _ciclar_modo(1))
+	w["modo"] = _etiqueta(p, "", Vector2(179, 38), ESCALA_TITULO, 39, 0)
+	_etiqueta(p, "RELOJ DE TURNOS  ·  MOD APG", Vector2(131, 72), ESCALA_NOTA, 39, 0)
+
+	var y := 100.0
+	w["activado"] = _fila_casilla(p, y, "activado")
+	y += 25.0
+	for f in [["bolsa", 5.0], ["incremento", 1.0], ["prorroga", 1.0], ["vidas", 1.0], ["gracia", 0.1]]:
+		_fila_numero(p, y, f[0], f[1])
+		y += 25.0
+	w["rellenar"] = _fila_casilla(p, y, "rellenar")
+
+	_etiqueta(p, "PERSONAL", Vector2(130, 276), ESCALA_SECCION, 39, 0)
+	_etiqueta(p, "(SOLO EN TU PANTALLA)", Vector2(131, 299), ESCALA_NOTA, 39, 0)
+	y = 325.0
+	w["mostrar"] = _fila_casilla(p, y, "mostrar")
+	y += 23.0
+	for campo in ["puntero", "tecla", "actualizaciones"]:
+		_fila_ciclo(p, y, campo)
+		y += 23.0
+
+	w["preset"] = _accion(p, 425, "APLICAR EL PRESET COMPETITIVO A LA SALA", _aplicar_preset_competitivo)
+	w["restaurar"] = _accion(p, 445, "RESTABLECER VALORES PREDETERMINADOS", _restaurar)
+	w["buscar"] = _accion(p, 465, "BUSCAR ACTUALIZACIONES", _pulsar_buscar)
+	w["volver"] = _accion(p, 492, "VOLVER", _cerrar_menu)
+
+	var consola := _etiqueta(p, "", Vector2(580, 48), ESCALA_CONSOLA, 39, 0)
+	consola.size = Vector2(270.0 / ESCALA_CONSOLA.x, 950)
+	consola.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	consola.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	w["consola"] = consola
+	return p
+
+
+func _fila_casilla(p: Control, y: float, campo: String) -> Dictionary:
+	var caja := _caja(p, Vector2(130, y), "marca", func(): _al_cambiar(campo, not _valor_casilla(campo)))
+	var l := _etiqueta(p, "", Vector2(155, y - 4), ESCALA_FILA, 33, 1)
+	return {"caja": caja, "texto": l}
+
+
+func _fila_numero(p: Control, y: float, campo: String, paso: float) -> void:
+	var menos := _caja(p, Vector2(130, y), "-", func(): _paso_numero(campo, -paso), true)
+	var mas := _caja(p, Vector2(155, y), "+", func(): _paso_numero(campo, paso), true)
+	var l := _etiqueta(p, "", Vector2(180, y - 4), ESCALA_FILA, 33, 1)
+	w[campo] = {"menos": menos, "mas": mas, "texto": l}
+
+
+func _fila_ciclo(p: Control, y: float, campo: String) -> void:
+	var menos := _caja(p, Vector2(130, y), "<", func(): _ciclar(campo, -1))
+	var mas := _caja(p, Vector2(155, y), ">", func(): _ciclar(campo, 1))
+	var l := _etiqueta(p, "", Vector2(180, y - 4), ESCALA_FILA, 33, 1)
+	w[campo] = {"menos": menos, "mas": mas, "texto": l}
+
+
+func _accion(p: Control, y: float, texto: String, accion: Callable) -> Label:
+	var l := _etiqueta(p, texto, Vector2(130, y), ESCALA_ACCION, 33, 1)
+	l.size = Vector2(44, 49)
+	_pulsable(l, accion, false, Rect2(0, 8, 0, -16))
+	return l
+
+
+# -----------------------------------------------------------------------------
+#  Cada fotograma: filas del lobby y del menu de pausa
+# -----------------------------------------------------------------------------
+func _tick_interfaz(delta: float) -> void:
+	if raiz_ui_escena != escena_actual:
+		_montar_en_escena(escena_actual)
+	if repetir_accion.is_valid():
+		repetir_t += delta
+		while repetir_t >= 0.06:
+			repetir_t -= 0.06
+			repetir_accion.call()
+	if fila_lobby != null and is_instance_valid(fila_lobby):
+		_colocar_fila_lobby()
+		fila_lobby.text = _texto_fila_lobby()
+	if fila_act_lobby != null and is_instance_valid(fila_act_lobby):
+		var texto := ""
+		if act_instalada != "":
+			texto = "MOD V%s INSTALADO: REINICIA EL JUEGO" % act_instalada
+		elif act_descargando:
+			texto = "DESCARGANDO LA ACTUALIZACIÓN DEL MOD..."
+		elif not act_pendiente.is_empty():
+			texto = "ACTUALIZAR EL MOD A V%s" % str(act_pendiente["version"])
+		fila_act_lobby.text = texto
+		fila_act_lobby.visible = texto != ""
+		var b = fila_act_lobby.get_child(0) if fila_act_lobby.get_child_count() > 0 else null
+		if b is Button:
+			b.disabled = act_instalada != "" or act_descargando
+	if fila_pausa != null and is_instance_valid(fila_pausa):
+		var desc := menu_pausa.get_node_or_null("button disconnect label") as Control
+		fila_pausa.visible = desc == null or desc.visible
+		if menu_abierto() and not menu_pausa.is_visible_in_tree():
+			_cerrar_menu(false)
+	if menu_abierto():
+		_refrescar_menu()
+
+
+# La fila va justo debajo de la ultima opcion visible de la columna del lobby
+# (cambia si estas fuera de una sala, eres el anfitrion o un invitado).
+func _colocar_fila_lobby() -> void:
+	var home := fila_lobby.get_parent()
+	var y := 0.0
+	for nombre in ["invite friends", "copy lobby id", "search for lobbies", "join with lobby id", "friends only toggle", "player limit toggle"]:
+		var n := home.get_node_or_null(nombre) as Control
+		if n != null and n.visible:
+			y = maxf(y, n.position.y)
+	fila_lobby.position.y = (y + SEPARACION_FILAS_LOBBY) if y > 0.0 else 487.0
+
+
+func _texto_fila_lobby() -> String:
+	if en_sala_cache and not soy_anfitrion_cache and ajustes_anfitrion.is_empty():
+		return "RELOJ DE TURNOS: ESPERANDO AL ANFITRIÓN"
+	var a := ajustes_anfitrion if en_sala_cache else _mis_ajustes()
+	if not bool(a.get("activado", true)):
+		return "RELOJ DE TURNOS: DESACTIVADO"
+	var inc := int(a.get("incremento", 0))
+	return "RELOJ DE TURNOS: %s%s · PRÓRROGA %d S" % [
+		_formato(float(a.get("bolsa", 30))), (" +%d S" % inc) if inc > 0 else "", int(a.get("prorroga", 5))]
+
+
+func _pulsar_fila_actualizacion() -> void:
+	if not act_pendiente.is_empty() and act_instalada == "" and not act_descargando:
+		_descargar_actualizacion()
+
+
+func _pulsar_buscar() -> void:
+	if not act_pendiente.is_empty() and act_instalada == "" and not act_descargando:
+		_descargar_actualizacion()
+	else:
+		_buscar_actualizacion(true)
+
+
+# -----------------------------------------------------------------------------
+#  Avisos y relojes durante la partida
+# -----------------------------------------------------------------------------
 func _mostrar_aviso(texto: String) -> void:
 	if aviso == null:
 		return
@@ -1032,23 +1405,30 @@ func _pintar_aviso(delta: float) -> void:
 			aviso.visible = false
 
 
+func _ocultar_relojes() -> void:
+	for l in relojes_ui:
+		l.visible = false
+
+
 func _pintar(delta: float) -> void:
 	_pintar_aviso(delta)
 
 	var relojes: Dictionary = datos.get("relojes", {})
 	if relojes.is_empty() or not cfg_mostrar_relojes:
-		caja.visible = false
+		_ocultar_relojes()
 		return
-	caja.visible = true
 
 	var props := _propiedades()
-	while caja.get_child_count() < props.size():
-		var l := Label.new()
-		_estilo(l, 13, Color.WHITE)
+	# Arriba a la derecha, una linea por jugador, alineadas a la derecha.
+	while relojes_ui.size() < props.size():
+		var l := _etiqueta(capa, "", Vector2.ZERO, ESCALA_RELOJ, 39, 0)
+		l.size = Vector2(2000, 58)
+		l.position = Vector2(950.0 - 2000.0 * ESCALA_RELOJ.x, 4.0 + relojes_ui.size() * 22.0)
 		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-		caja.add_child(l)
-	for i in range(caja.get_child_count()):
-		caja.get_child(i).visible = i < props.size()
+		_contorno_oscuro(l, 12)
+		relojes_ui.append(l)
+	for i in range(relojes_ui.size()):
+		relojes_ui[i].visible = i < props.size()
 
 	var corre := int(datos.get("corre", -1))
 	var prorroga_total := float(datos.get("prorroga", cfg_prorroga))
@@ -1056,7 +1436,7 @@ func _pintar(delta: float) -> void:
 	var turno_de := int(gs.MAIN_active_current_turn_socket)
 	for i in range(props.size()):
 		var p: Node = props[i]
-		var l: Label = caja.get_child(i)
+		var l: Label = relojes_ui[i]
 		var r = relojes.get(str(int(p.socket_number)))
 		if r == null:
 			l.visible = false
@@ -1074,22 +1454,22 @@ func _pintar(delta: float) -> void:
 		var reloj: String = _formato(bolsa_s)
 		if prorroga:
 			# Fuera de su turno se muestra la prorroga completa que tendra.
-			reloj = "PRORROGA " + _formato(turno_s if es_turno else prorroga_total)
+			reloj = "PRÓRROGA " + _formato(turno_s if es_turno else prorroga_total)
 		var marca := "> " if es_turno else ""
-		l.text = "%s%s   %s" % [marca, str(p.user_name), reloj]
-		var color := Color(1, 1, 1, 0.75)
+		l.text = "%s%s   %s" % [marca, str(p.user_name).to_upper(), reloj]
+		var color := Color(AMARILLO.r, AMARILLO.g, AMARILLO.b, 0.6)
 		if es_turno:
-			color = Color.WHITE
+			color = AMARILLO
 			var queda := turno_s if prorroga else bolsa_s
 			if prorroga or queda <= 10.0:
-				color = Color(1.0, 0.35, 0.3)
+				color = ROJO_URGENTE
 		if int(p.health_current) <= 0:
-			color = Color(0.6, 0.6, 0.6, 0.5)
+			color = Color(0.6, 0.6, 0.6, 0.45)
 		l.add_theme_color_override("font_color", color)
 
 
 # =============================================================================
-#  Ajustes: menu con F8, linea de reglas en el lobby y ajustes del anfitrion
+#  Ajustes: pantalla del mod, fila del lobby y ajustes del anfitrion
 # =============================================================================
 var en_sala_cache := false
 var soy_anfitrion_cache := false
@@ -1128,136 +1508,208 @@ func _tick_ajustes(delta: float, gsteam: Node, en_sala: bool, soy_anfitrion: boo
 			ajustes_anfitrion = d if typeof(d) == TYPE_DICTIONARY else {}
 		else:
 			ajustes_anfitrion = _mis_ajustes()
-		if fondo.visible:
-			_refrescar_menu()
-
-	# Abajo a la izquierda: boton para abrir el mod (menu principal y lobby)
-	# y, en el lobby, la linea con las reglas del anfitrion.
-	barra.visible = gs == null and not fondo.visible and (lobby != null or menu_principal != null)
-	btn_act.visible = barra.visible and not act_pendiente.is_empty() and act_instalada == "" and not act_descargando
-	if btn_act.visible:
-		btn_act.text = "ACTUALIZAR A v%s" % str(act_pendiente["version"])
-	lbl_act.visible = barra.visible and (act_instalada != "" or act_descargando)
-	if lbl_act.visible:
-		lbl_act.text = ("v%s instalada: reinicia el juego" % act_instalada) if act_instalada != "" else "Descargando..."
-	pista.visible = barra.visible and lobby != null and en_sala
-	if pista.visible:
-		pista.text = _texto_reglas(ajustes_anfitrion)
+	_tick_interfaz(delta)
 
 
 func _texto_reglas(a: Dictionary) -> String:
 	if a.is_empty():
-		return "esperando los ajustes del anfitrion"
+		return "ESPERANDO LOS AJUSTES DEL ANFITRIÓN..."
 	if not bool(a.get("activado", true)):
-		return "desactivado por el anfitrion"
-	var por := "por ronda" if bool(a.get("rellenar", true)) else "por partida"
+		return "EL RELOJ ESTÁ DESACTIVADO: SE JUEGA SIN LÍMITE DE TIEMPO."
+	var por := "POR RONDA" if bool(a.get("rellenar", true)) else "PARA TODA LA PARTIDA"
 	var vidas := int(a.get("vidas", 1))
 	var inc := int(a.get("incremento", 0))
-	var txt_inc := (" +%d s por turno jugado" % inc) if inc > 0 else ""
-	return "%s %s%s; sin bolsa, %d s por turno (-%d %s)" % [
-		_formato(float(a.get("bolsa", 30))), por, txt_inc,
-		int(a.get("prorroga", 5)), vidas, "vida" if vidas == 1 else "vidas"]
+	var lineas := ["CADA JUGADOR TIENE %s %s." % [_formato(float(a.get("bolsa", 30))), por]]
+	if inc > 0:
+		lineas.append("+%d S AL TERMINAR CADA TURNO." % inc)
+	lineas.append("SIN BOLSA: %d S POR TURNO." % int(a.get("prorroga", 5)))
+	lineas.append("SI SE LE ACABAN, PIERDE %d %s Y PASA EL TURNO." % [vidas, "VIDA" if vidas == 1 else "VIDAS"])
+	return "\n".join(lineas)
 
 
 func _input(event: InputEvent) -> void:
-	if desactivado or fondo == null or not escena_activa:
+	if desactivado or not escena_activa or pantalla == null or not is_instance_valid(pantalla):
 		return
 	var tecla: int = TECLAS.get(cfg_tecla, KEY_NONE)
 	if tecla != KEY_NONE and event is InputEventKey and event.pressed and not event.echo and event.keycode == tecla:
 		get_viewport().set_input_as_handled()
-		if gs != null:
-			_mostrar_aviso("LOS AJUSTES DEL RELOJ SE CAMBIAN EN EL LOBBY")
-		elif fondo.visible:
+		if menu_abierto():
 			_cerrar_menu()
+			if abri_pausa and menu_pausa != null and menu_pausa.is_visible_in_tree():
+				_alternar_pausa()   # la tecla abrio tambien el menu de pausa: lo cierra igual
 		else:
 			_abrir_menu()
+	elif menu_abierto() and menu_pausa == null and event.is_action_pressed("ui_cancel"):
+		get_viewport().set_input_as_handled()
+		_cerrar_menu()
 
 
-var modo_raton_previo := Input.MOUSE_MODE_VISIBLE
+func menu_abierto() -> bool:
+	return pantalla != null and is_instance_valid(pantalla) and pantalla.visible
+
 
 func _abrir_menu() -> void:
-	modo_raton_previo = Input.get_mouse_mode()
-	Input.set_mouse_mode(Input.MOUSE_MODE_VISIBLE)
-	fondo.visible = true
+	if pantalla == null or not is_instance_valid(pantalla):
+		return
+	abri_pausa = false
+	if menu_pausa != null and not menu_pausa.is_visible_in_tree():
+		# En la partida, la pantalla vive dentro del menu de pausa del juego.
+		_alternar_pausa()
+		if not menu_pausa.is_visible_in_tree():
+			return
+		abri_pausa = true
+	repetir_accion = Callable()
+	pantalla.visible = true
+	_puntero_juego("point")
 	_refrescar_menu()
 
 
-func _cerrar_menu() -> void:
-	if fondo == null or not fondo.visible:
+var abri_pausa := false
+
+func _alternar_pausa() -> void:
+	var ui := escena_actual.get_node_or_null("standalone managers/global managers/in game lobby ui")
+	if ui != null and ui.has_method("ToggleUI"):
+		ui.ToggleUI()
+
+
+func _cerrar_menu(_con_sonido := true) -> void:
+	repetir_accion = Callable()
+	if not menu_abierto():
 		return
-	fondo.visible = false
-	Input.set_mouse_mode(modo_raton_previo)
+	pantalla.visible = false
+	_puntero_juego("point")
 
 
 func _menu_editable() -> bool:
 	return gs == null and (not en_sala_cache or soy_anfitrion_cache)
 
 
+func _valor_casilla(campo: String) -> bool:
+	match campo:
+		"activado": return cfg_activado
+		"rellenar": return cfg_rellenar_cada_ronda
+		"mostrar": return cfg_mostrar_relojes
+	return false
+
+
+func _paso_numero(campo: String, paso: float) -> void:
+	match campo:
+		"bolsa": _al_cambiar(campo, clampf(cfg_bolsa + paso, 10.0, 1800.0))
+		"incremento": _al_cambiar(campo, clampf(cfg_incremento + paso, 0.0, 60.0))
+		"prorroga": _al_cambiar(campo, clampf(cfg_prorroga + paso, 3.0, 300.0))
+		"vidas": _al_cambiar(campo, clampi(cfg_vidas + int(paso), 1, 6))
+		"gracia": _al_cambiar(campo, clampf(cfg_gracia + paso, 0.0, 1.5))
+
+
+func _ciclar(campo: String, dir: int) -> void:
+	match campo:
+		"puntero":
+			var i := posmod(MODOS_PUNTERO.find(cfg_puntero) + dir, MODOS_PUNTERO.size())
+			_al_cambiar(campo, MODOS_PUNTERO[i])
+		"tecla":
+			var i := posmod(NOMBRES_TECLA.find(cfg_tecla) + dir, NOMBRES_TECLA.size())
+			_al_cambiar(campo, NOMBRES_TECLA[i])
+		"actualizaciones":
+			var i := posmod(MODOS_ACTUALIZACION.find(cfg_actualizaciones) + dir, MODOS_ACTUALIZACION.size())
+			_al_cambiar(campo, MODOS_ACTUALIZACION[i])
+
+
+func _modo_actual(a: Dictionary) -> String:
+	for nombre in MODOS.keys():
+		var m: Dictionary = MODOS[nombre]
+		if is_equal_approx(float(a.get("bolsa", 0)), m["bolsa"]) and is_equal_approx(float(a.get("incremento", 0)), m["incremento"]) \
+				and is_equal_approx(float(a.get("prorroga", 0)), m["prorroga"]):
+			return nombre
+	return ""
+
+
+func _ciclar_modo(dir: int) -> void:
+	var nombres := MODOS.keys()
+	var i := nombres.find(_modo_actual(_mis_ajustes()))
+	if i < 0:
+		i = 0 if dir > 0 else nombres.size() - 1
+	else:
+		i = posmod(i + dir, nombres.size())
+	_aplicar_modo(nombres[i])
+
+
+func _decimal(v: float) -> String:
+	return ("%.1f" % v).replace(".", ",")
+
+
 func _refrescar_menu() -> void:
-	refrescando_menu = true
+	if w.is_empty():
+		return
 	var editable := _menu_editable()
 	var a := _mis_ajustes()
-	if not editable and en_sala_cache and not soy_anfitrion_cache and not ajustes_anfitrion.is_empty():
+	if en_sala_cache and not soy_anfitrion_cache and not ajustes_anfitrion.is_empty():
 		a = ajustes_anfitrion
-	chk_activado.button_pressed = bool(a.get("activado", true))
-	spin_bolsa.value = float(a.get("bolsa", 30))
-	lbl_bolsa_min.text = _formato(spin_bolsa.value)
-	spin_incremento.value = float(a.get("incremento", 0))
-	spin_prorroga.value = float(a.get("prorroga", 5))
-	spin_vidas.value = int(a.get("vidas", 1))
-	chk_rellenar.button_pressed = bool(a.get("rellenar", true))
-	chk_mostrar.button_pressed = cfg_mostrar_relojes
-	opt_puntero.select(maxi(0, MODOS_PUNTERO.find(cfg_puntero)))
-	opt_tecla.select(maxi(0, NOMBRES_TECLA.find(cfg_tecla)))
-	opt_act.select(maxi(0, MODOS_ACTUALIZACION.find(cfg_actualizaciones)))
-	lbl_estado_act.text = "v%s - %s" % [VERSION_MOD, act_estado]
+	var modo := _modo_actual(a)
+	w["modo"].text = "MODO: " + (NOMBRES_MODO.get(modo, modo) if modo != "" else "PERSONALIZADO")
+	_activar(w["modo_menos"], editable)
+	_activar(w["modo_mas"], editable)
+
+	w["activado"]["texto"].text = "RELOJ ACTIVADO"
+	w["rellenar"]["texto"].text = "RELLENAR LA BOLSA CADA RONDA"
+	w["mostrar"]["texto"].text = "MOSTRAR LOS RELOJES"
+	for campo in ["activado", "rellenar"]:
+		var marca: Control = w[campo]["caja"].get_node("marca")
+		marca.visible = bool(a.get(campo, true))
+		_activar(w[campo]["caja"], editable)
+	w["mostrar"]["caja"].get_node("marca").visible = cfg_mostrar_relojes
+
+	var vidas := int(a.get("vidas", 1))
+	w["bolsa"]["texto"].text = "BOLSA DE TIEMPO: " + _formato(float(a.get("bolsa", 30)))
+	w["incremento"]["texto"].text = "INCREMENTO POR TURNO: +%d S" % int(a.get("incremento", 0))
+	w["prorroga"]["texto"].text = "PRÓRROGA SIN BOLSA: %d S" % int(a.get("prorroga", 5))
+	w["vidas"]["texto"].text = "SI SE ACABA: -%d %s" % [vidas, "VIDA" if vidas == 1 else "VIDAS"]
+	w["gracia"]["texto"].text = "GRACIA AL TOMAR EL CONTROL: %s S" % _decimal(float(a.get("gracia", 0.5)))
+	for campo in ["bolsa", "incremento", "prorroga", "vidas", "gracia"]:
+		_activar(w[campo]["menos"], editable)
+		_activar(w[campo]["mas"], editable)
+
+	w["puntero"]["texto"].text = "PUNTERO OCULTO: " + NOMBRES_PUNTERO_UI[maxi(0, MODOS_PUNTERO.find(cfg_puntero))]
+	w["tecla"]["texto"].text = "TECLA DE ESTA PANTALLA: " + ("NINGUNA" if cfg_tecla == "Ninguna" else cfg_tecla)
+	w["actualizaciones"]["texto"].text = "ACTUALIZACIONES: " + NOMBRES_ACTUALIZACION_UI[maxi(0, MODOS_ACTUALIZACION.find(cfg_actualizaciones))]
+
+	_activar(w["preset"], _puede_aplicar_preset())
+	_activar(w["restaurar"], editable)
 	var espera := _espera_api()
-	btn_buscar.disabled = act_buscando or act_descargando or act_instalada != "" or espera > 0
-	btn_buscar.text = ("Buscar ahora (%d s)" % espera) if espera > 0 and espera < 3600 else ("Buscar ahora" if espera == 0 else "Buscar mas tarde")
-	_actualizar_textos_tecla()
-	spin_gracia.value = float(a.get("gracia", 0.5))
-
-	chk_activado.disabled = not editable
-	spin_bolsa.editable = editable
-	spin_prorroga.editable = editable
-	spin_incremento.editable = editable
-	spin_gracia.editable = editable
-	for b in botones_modo:
-		b.disabled = not editable
-	spin_vidas.editable = editable
-	chk_rellenar.disabled = not editable
-	btn_restaurar.disabled = not editable
-
-	btn_preset.disabled = not _puede_aplicar_preset()
-	if gs != null:
-		lbl_preset.text = "Se aplica en el lobby."
-	elif not en_sala_cache:
-		lbl_preset.text = "Crea una sala para aplicarlo."
-	elif not soy_anfitrion_cache:
-		lbl_preset.text = "Solo lo puede aplicar el anfitrion."
+	var hay_nueva := not act_pendiente.is_empty() and act_instalada == "" and not act_descargando
+	if hay_nueva:
+		w["buscar"].text = "INSTALAR LA VERSIÓN %s DEL MOD" % str(act_pendiente["version"])
+	elif act_buscando:
+		w["buscar"].text = "BUSCANDO ACTUALIZACIONES..."
+	elif espera > 0 and espera < 3600:
+		w["buscar"].text = "BUSCAR ACTUALIZACIONES (%d S)" % espera
+	elif espera > 0:
+		w["buscar"].text = "BUSCAR ACTUALIZACIONES MÁS TARDE"
 	else:
-		lbl_preset.text = "Vidas 3/4/5 - objetos 0/2/3 por carga - sierra 1, adrenalina 2, inversor 2"
+		w["buscar"].text = "BUSCAR ACTUALIZACIONES"
+	_activar(w["buscar"], hay_nueva or (not act_buscando and not act_descargando and act_instalada == "" and espera == 0))
+	w["volver"].text = "VOLVER" if cfg_tecla == "Ninguna" else "VOLVER  (%s)" % cfg_tecla
+
+	var estado := ""
 	if gs != null:
-		estado_menu.text = "Partida en curso: los ajustes estan bloqueados."
+		estado = "PARTIDA EN CURSO: LOS AJUSTES DE LA PARTIDA ESTÁN BLOQUEADOS."
 	elif en_sala_cache and soy_anfitrion_cache:
-		estado_menu.text = "Eres el anfitrion: estos ajustes valen para toda la sala."
+		estado = "ERES EL ANFITRIÓN: ESTOS AJUSTES VALEN PARA TODA LA SALA."
 	elif en_sala_cache:
-		estado_menu.text = "Ves los ajustes del anfitrion; tu solo cambias los personales."
-		if ajustes_anfitrion.is_empty():
-			estado_menu.text = "Esperando los ajustes del anfitrion..."
+		estado = "AJUSTES DEL ANFITRIÓN. TÚ SOLO CAMBIAS LOS PERSONALES."
 	else:
-		estado_menu.text = "Se usaran cuando seas el anfitrion de una sala."
-	refrescando_menu = false
+		estado = "SE USARÁN CUANDO SEAS EL ANFITRIÓN DE UNA SALA."
+	var preset := "PRESET COMPETITIVO: VIDAS 3/4/5, OBJETOS 0/2/3 POR CARGA, SIERRA 1, ADRENALINA 2, INVERSOR 2."
+	if gs == null and not _puede_aplicar_preset():
+		preset += "\n" + ("CREA UNA SALA PARA APLICARLO." if not en_sala_cache else "SOLO LO PUEDE APLICAR EL ANFITRIÓN.")
+	w["consola"].text = "%s\n\n%s\n\n%s\n\nMOD V%s: %s" % [estado, _texto_reglas(a), preset, VERSION_MOD, act_estado.to_upper()]
 
 
 func _al_cambiar(campo: String, valor) -> void:
-	if refrescando_menu or (not _menu_editable() and campo != "mostrar" and campo != "puntero" and campo != "tecla" and campo != "actualizaciones"):
+	if not _menu_editable() and campo != "mostrar" and campo != "puntero" and campo != "tecla" and campo != "actualizaciones":
 		return
 	match campo:
 		"activado": cfg_activado = bool(valor)
-		"bolsa":
-			cfg_bolsa = float(valor)
-			lbl_bolsa_min.text = _formato(cfg_bolsa)
+		"bolsa": cfg_bolsa = float(valor)
 		"incremento": cfg_incremento = float(valor)
 		"prorroga": cfg_prorroga = float(valor)
 		"vidas": cfg_vidas = int(valor)
@@ -1268,11 +1720,10 @@ func _al_cambiar(campo: String, valor) -> void:
 			cfg_actualizaciones = str(valor)
 			if cfg_actualizaciones == "automaticas" and not act_pendiente.is_empty():
 				_descargar_actualizacion()
-		"tecla":
-			cfg_tecla = str(valor)
-			_actualizar_textos_tecla()
+		"tecla": cfg_tecla = str(valor)
 		"gracia": cfg_gracia = snappedf(float(valor), 0.1)
 	_guardar_config()
+	_refrescar_menu()
 
 
 func _aplicar_modo(nombre: String) -> void:
@@ -1333,239 +1784,3 @@ func _restaurar() -> void:
 	_refrescar_menu()
 
 
-func _crear_menu() -> void:
-	# El juego dibuja a 960x540 y lo escala a la pantalla: el menu esta pensado
-	# para caber en ese tamano (dos columnas).
-	fondo = ColorRect.new()
-	fondo.color = Color(0, 0, 0, 0.7)
-	fondo.set_anchors_preset(Control.PRESET_FULL_RECT)
-	fondo.mouse_filter = Control.MOUSE_FILTER_STOP
-	fondo.visible = false
-	capa.add_child(fondo)
-
-	var centro := CenterContainer.new()
-	centro.set_anchors_preset(Control.PRESET_FULL_RECT)
-	fondo.add_child(centro)
-
-	var panel := PanelContainer.new()
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color(0.07, 0.07, 0.07, 0.97)
-	sb.border_color = Color(0.75, 0.15, 0.12)
-	sb.set_border_width_all(1)
-	sb.set_corner_radius_all(3)
-	sb.set_content_margin_all(10)
-	panel.add_theme_stylebox_override("panel", sb)
-	centro.add_child(panel)
-
-	var v := VBoxContainer.new()
-	v.add_theme_constant_override("separation", 4)
-	panel.add_child(v)
-
-	var titulo := Label.new()
-	_estilo(titulo, 16, Color(1.0, 0.35, 0.3))
-	titulo.text = "RELOJ DE TURNOS"
-	titulo.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	v.add_child(titulo)
-
-	estado_menu = Label.new()
-	_estilo(estado_menu, 10, Color(1, 1, 1, 0.75))
-	estado_menu.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	v.add_child(estado_menu)
-	v.add_child(HSeparator.new())
-
-	var cols := HBoxContainer.new()
-	cols.add_theme_constant_override("separation", 12)
-	v.add_child(cols)
-	var izq := VBoxContainer.new()
-	izq.add_theme_constant_override("separation", 3)
-	izq.custom_minimum_size = Vector2(400, 0)
-	cols.add_child(izq)
-	cols.add_child(VSeparator.new())
-	var der := VBoxContainer.new()
-	der.add_theme_constant_override("separation", 3)
-	der.custom_minimum_size = Vector2(330, 0)
-	cols.add_child(der)
-
-	# --- Columna izquierda: partida ---
-	izq.add_child(_seccion("PARTIDA  (los decide el anfitrion)"))
-	chk_activado = _casilla("Reloj activado", "activado")
-	izq.add_child(chk_activado)
-
-	var modos := HBoxContainer.new()
-	modos.add_theme_constant_override("separation", 6)
-	for nombre in MODOS.keys():
-		var m: Dictionary = MODOS[nombre]
-		var bm := _boton("%s\n%d s + %d s | %d s" % [nombre, m["bolsa"], m["incremento"], m["prorroga"]])
-		bm.custom_minimum_size = Vector2(128, 32)
-		bm.add_theme_font_size_override("font_size", 10)
-		bm.pressed.connect(func(): _aplicar_modo(nombre))
-		botones_modo.append(bm)
-		modos.add_child(bm)
-	izq.add_child(modos)
-
-	var fila_bolsa := _fila("Bolsa de tiempo por jugador")
-	spin_bolsa = _numero(10, 1800, 5, "s", "bolsa")
-	fila_bolsa.add_child(spin_bolsa)
-	lbl_bolsa_min = Label.new()
-	_estilo(lbl_bolsa_min, 12, Color(1, 1, 1, 0.7))
-	lbl_bolsa_min.custom_minimum_size = Vector2(36, 0)
-	lbl_bolsa_min.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	fila_bolsa.add_child(lbl_bolsa_min)
-	izq.add_child(fila_bolsa)
-
-	var filas := [
-		["Incremento al terminar cada turno", 0, 60, 1, "s", "incremento"],
-		["Prorroga por turno (bolsa agotada)", 3, 300, 1, "s", "prorroga"],
-		["Vidas que se pierden al agotarla", 1, 6, 1, "", "vidas"],
-		["Gracia al recuperar el control", 0, 1.5, 0.1, "s", "gracia"],
-	]
-	for f in filas:
-		var fila := _fila(f[0])
-		var sp := _numero(f[1], f[2], f[3], f[4], f[5])
-		fila.add_child(sp)
-		fila.add_child(_hueco())
-		izq.add_child(fila)
-		match f[5]:
-			"incremento": spin_incremento = sp
-			"prorroga": spin_prorroga = sp
-			"vidas": spin_vidas = sp
-			"gracia": spin_gracia = sp
-
-	chk_rellenar = _casilla("Rellenar la bolsa al empezar cada ronda", "rellenar")
-	izq.add_child(chk_rellenar)
-
-	# --- Columna derecha: sala y personal ---
-	der.add_child(_seccion("SALA  (personalizacion del juego)"))
-	btn_preset = _boton("Aplicar preset competitivo")
-	btn_preset.custom_minimum_size = Vector2(0, 24)
-	btn_preset.pressed.connect(_aplicar_preset_competitivo)
-	der.add_child(btn_preset)
-	lbl_preset = Label.new()
-	_estilo(lbl_preset, 9, Color(1, 1, 1, 0.6))
-	lbl_preset.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	lbl_preset.custom_minimum_size = Vector2(330, 0)
-	der.add_child(lbl_preset)
-
-	der.add_child(HSeparator.new())
-	der.add_child(_seccion("PERSONAL  (solo en tu pantalla)"))
-	chk_mostrar = _casilla("Mostrar los relojes", "mostrar")
-	der.add_child(chk_mostrar)
-
-	var fila_puntero := _fila("Puntero oculto por el juego")
-	opt_puntero = _opciones(NOMBRES_PUNTERO, 150)
-	opt_puntero.item_selected.connect(func(i): _al_cambiar("puntero", MODOS_PUNTERO[i]))
-	fila_puntero.add_child(opt_puntero)
-	der.add_child(fila_puntero)
-
-	var fila_tecla := _fila("Tecla para abrir este menu")
-	opt_tecla = _opciones(NOMBRES_TECLA, 90)
-	opt_tecla.item_selected.connect(func(i): _al_cambiar("tecla", NOMBRES_TECLA[i]))
-	fila_tecla.add_child(opt_tecla)
-	der.add_child(fila_tecla)
-
-	var fila_act := _fila("Actualizaciones del mod")
-	opt_act = _opciones(NOMBRES_ACTUALIZACION, 120)
-	opt_act.item_selected.connect(func(i): _al_cambiar("actualizaciones", MODOS_ACTUALIZACION[i]))
-	fila_act.add_child(opt_act)
-	der.add_child(fila_act)
-	var fila_estado := HBoxContainer.new()
-	fila_estado.add_theme_constant_override("separation", 6)
-	lbl_estado_act = Label.new()
-	_estilo(lbl_estado_act, 9, Color(0.6, 1.0, 0.65, 0.8))
-	lbl_estado_act.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	lbl_estado_act.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	fila_estado.add_child(lbl_estado_act)
-	btn_buscar = _boton("Buscar ahora")
-	btn_buscar.custom_minimum_size = Vector2(110, 20)
-	btn_buscar.add_theme_font_size_override("font_size", 10)
-	btn_buscar.pressed.connect(func(): _buscar_actualizacion(true))
-	fila_estado.add_child(btn_buscar)
-	der.add_child(fila_estado)
-
-	var nota := Label.new()
-	_estilo(nota, 9, Color(1, 1, 1, 0.5))
-	nota.text = "Tambien se abre con el boton RELOJ DE TURNOS\nabajo a la izquierda (menu principal y lobby)."
-	der.add_child(nota)
-
-	v.add_child(HSeparator.new())
-	var botones := HBoxContainer.new()
-	botones.alignment = BoxContainer.ALIGNMENT_CENTER
-	botones.add_theme_constant_override("separation", 12)
-	btn_restaurar = _boton("Valores por defecto")
-	btn_restaurar.pressed.connect(_restaurar)
-	botones.add_child(btn_restaurar)
-	btn_cerrar = _boton("Cerrar")
-	btn_cerrar.pressed.connect(_cerrar_menu)
-	botones.add_child(btn_cerrar)
-	v.add_child(botones)
-	_actualizar_textos_tecla()
-
-
-func _actualizar_textos_tecla() -> void:
-	if btn_cerrar != null:
-		btn_cerrar.text = "Cerrar" if cfg_tecla == "Ninguna" else "Cerrar  (%s)" % cfg_tecla
-
-
-func _opciones(nombres: Array, ancho: float) -> OptionButton:
-	var o := OptionButton.new()
-	for n in nombres:
-		o.add_item(n)
-	o.add_theme_font_size_override("font_size", 11)
-	o.get_popup().add_theme_font_size_override("font_size", 11)
-	o.custom_minimum_size = Vector2(ancho, 0)
-	o.focus_mode = Control.FOCUS_NONE
-	return o
-
-
-func _seccion(texto: String) -> Label:
-	var l := Label.new()
-	_estilo(l, 10, Color(1.0, 0.55, 0.45))
-	l.text = texto
-	return l
-
-
-func _fila(texto: String) -> HBoxContainer:
-	var h := HBoxContainer.new()
-	h.add_theme_constant_override("separation", 6)
-	var l := Label.new()
-	_estilo(l, 11, Color.WHITE)
-	l.text = texto
-	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	h.add_child(l)
-	return h
-
-
-func _hueco() -> Control:
-	var c := Control.new()
-	c.custom_minimum_size = Vector2(36, 0)
-	return c
-
-
-func _numero(minimo: float, maximo: float, paso: float, sufijo: String, campo: String) -> SpinBox:
-	var sp := SpinBox.new()
-	sp.min_value = minimo
-	sp.max_value = maximo
-	sp.step = paso
-	sp.suffix = sufijo
-	sp.custom_minimum_size = Vector2(80, 0)
-	sp.get_line_edit().add_theme_font_size_override("font_size", 11)
-	sp.value_changed.connect(func(valor): _al_cambiar(campo, valor))
-	return sp
-
-
-func _casilla(texto: String, campo: String) -> CheckBox:
-	var c := CheckBox.new()
-	c.text = texto
-	c.add_theme_font_size_override("font_size", 11)
-	c.focus_mode = Control.FOCUS_NONE
-	c.toggled.connect(func(valor): _al_cambiar(campo, valor))
-	return c
-
-
-func _boton(texto: String) -> Button:
-	var b := Button.new()
-	b.text = texto
-	b.add_theme_font_size_override("font_size", 11)
-	b.custom_minimum_size = Vector2(130, 24)
-	b.focus_mode = Control.FOCUS_NONE
-	return b

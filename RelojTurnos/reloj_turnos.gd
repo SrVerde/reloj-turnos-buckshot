@@ -1008,15 +1008,15 @@ func _crear_icono_reloj() -> Texture2D:
 			var p := Vector2(x + 0.5, y + 0.5)
 			var d := p.distance_to(centro)
 			var a := 0.0
-			if absf(d - 46.0) <= 5.5:
+			if absf(d - 45.0) <= 8.0:
 				a = 1.0
 			# manecillas: hacia las 12 y hacia las 3
-			if absf(p.x - centro.x) <= 5.5 and p.y <= centro.y + 5.5 and p.y >= centro.y - 30.0:
+			if absf(p.x - centro.x) <= 7.5 and p.y <= centro.y + 7.5 and p.y >= centro.y - 28.0:
 				a = 1.0
-			if absf(p.y - centro.y) <= 5.5 and p.x >= centro.x - 5.5 and p.x <= centro.x + 24.0:
+			if absf(p.y - centro.y) <= 7.5 and p.x >= centro.x - 7.5 and p.x <= centro.x + 22.0:
 				a = 1.0
 			# boton de arriba
-			if absf(p.x - centro.x) <= 9.0 and p.y >= 6.0 and p.y <= 15.0:
+			if absf(p.x - centro.x) <= 10.0 and p.y >= 2.0 and p.y <= 13.0:
 				a = 1.0
 			if a > 0.0:
 				img.set_pixel(x, y, Color(1, 1, 1, 1))
@@ -1211,6 +1211,7 @@ func _montar_lobby(esc: Node, home: Control) -> void:
 	fila_lobby.name = "apg reloj de turnos"
 	var icono := TextureRect.new()
 	icono.texture = tex_icono_reloj
+	icono.self_modulate = AMARILLO   # como los iconos del juego (blancos tintados), pero en amarillo
 	icono.position = Vector2(-76.9312, 6.47363)
 	icono.size = Vector2(128, 128)
 	icono.scale = Vector2(0.136076 * 4.0, 0.0909865 * 4.0)

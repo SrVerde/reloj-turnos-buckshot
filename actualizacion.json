@@ -1,7 +1,7 @@
 {
-  "version": "1.7.1",
-  "url": "https://raw.githubusercontent.com/SrVerde/reloj-turnos-buckshot/0e3216cec65b8d4999e12725e71bc2c1af35a80e/RelojTurnos/reloj_turnos.gd",
-  "sha256": "19504b97cd6cc88606543093a1fe3fea55ab82841d06d5104f7cb0c6a71b99fe",
-  "firma": "Ot6wdTCf16bVwm+M6kHNin5vLAGgRd7WIfcARkCRPrSq3txCBPPygTv8VY+LwMfaIfAiT9Xc5UGhF7zmD1uHtcj0/AvDPItv4tipq8ivTUyaxN6jLpGd9/tfqv7J93glFEQdOeS3slyEj9rv4J39ZdU7oJt7H18bIcjdSAWDI6A7oRqYjGnjRbCmqFSgOluYqch63Uk8x3PeiCiXKpvq+mArPluUa8J6wLU8vtpjtuIRHSM3h9UvcnAev6DlcV+H35nhVCuyUwxL1+xHQWZQdmGhKpJW2Amykii2r8YGeDT4jB/G1dAK00BahkpJdypetQYUwdvWPWmCp2UmlKjuOz9AliAzT0ouGBPe9+98pCup7/c05shqfox0Ir05IypoopuSfguOK3cUHeUBTuKAs7NJkdYkS4yxT4mtAZ7sHiOg3YGDwyTn2kpj/vbQQsaeG4SDBXmNe3nrfGdKnHR/7sUj2GoYp5FSF7rXkoZjSed/6Iq5XO1saTnCp8R/KOpg",
-  "notas": "v1.7.1: el mod queda completamente dormido fuera del menu principal, el lobby y la partida multijugador (modo un jugador intacto)."
+  "version": "1.7.2",
+  "url": "https://raw.githubusercontent.com/SrVerde/reloj-turnos-buckshot/b9d6ff699547e1f9e1c61eb082badf25055242f5/RelojTurnos/reloj_turnos.gd",
+  "sha256": "ee0614a90386af8ab453ac836ae5f4fd14cebc4ef22695ce5d54421d86bcc7bc",
+  "firma": "C5Fvw9mYejfCOeCKMIrS4urG7H7tgrk20LrlCU4oKyeoFgRoZwgLZuANV7HZR71NTfLdT+gVTNuMpRB1KsG+LB5K85JqcSGPeQvp0H4lqFL7bNAH7SXZPWfOnLrvt1aGGtRlBzOAoDEVwChVtw8cZSl//sfvLnRFG3BCF//sapaWTXT83W5Nn9Fq7dhq4g7XxXCWJKcMSlNfDhsdPQk5bYcSvDwQMXbqBZlIKaYGRwGFdx347sYvsQ4jcM5Al+j4ZL4Y5GAkmmtz9e2zyXsV2Pxqzdlu4Jn4e/WFzjxpathywWmHLriBRPTCl4Geeg0CCyOALPgOqPMQpCqYQX2VeoJjnBRxImP9GExswE0cfDsUeRNswipWVgDzCj/lL5wTs11+bip+stZMt1yN+Ei5EmDPsHn99+VvJHiwy3DlK1vKQ88PeaJJXG/3zHEhSZhNK+drdl3GhyzSHb+8cQJRMiXSeCjp7lTXrpUFY0b5U48KE60BeKUQIUDDvAZN1JXf",
+  "notas": "v1.7.2: busca actualizaciones con la API de GitHub (ve lo nuevo al instante) sin abusar de su limite; revisa al volver al menu y boton Buscar ahora."
 }

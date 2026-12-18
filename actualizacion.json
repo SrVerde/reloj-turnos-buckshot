@@ -1,7 +1,7 @@
 {
-  "version": "1.8.0",
-  "url": "https://raw.githubusercontent.com/SrVerde/reloj-turnos-buckshot/1071d04cc8adb3806df286ff24d8c770b6853aaa/RelojTurnos/reloj_turnos.gd",
-  "sha256": "677e8d5397eacf53c0d9e1744878c830b0fcabe63e45875b80f651db0e0620cc",
-  "firma": "RVQYNn3NZe7lS7xVQnN/frezeD+5PjEb7eCbYDQ1aScMXXnE1Ug2WKpQwYRvLHsGd11wgE4h4jiDgKhXRI6iLLqiHwD4Of+zq6NjhdJps/B0IztpKyNokOl117joAEVcYhD9VjpRo3rHMOQVr1B4ltIToyEnEg2vjXuLZ3HHaOQ0wT0hyundVvljKZdZ4wSdoH4SQc8i3XxCkbjW4OKPW8maaZIFnhSxmkkD6g6oDAAktBfCIAsicvYN0ePh89ha3LXq61nh0YkWDU51XzZoCJh8n2slesPvEVqkLDyQlhfRr+ASmDP9sOhSXJUSwZ9MxPLw2AaCRdIcrt0HauYWILEypCMF0RRSAnsXU4dfMTJd7aIjw3a9tbg1REegGhzdWzzlsLE53mja6BzpUA8i2JT7QwGM+GvspmODhwKY7Y/Aj8vHwbif2ZQlOqy2L4U98VP1VD0swUcJd2NkYiUwBDCSND4d6U4zs5/3ixt9nr36c5lntALSkXbm7YKXwmY3",
-  "notas": "v1.8.0: interfaz con el estilo del juego en amarillo APG; solo dentro del multijugador (fila en el lobby y en el menu de pausa)."
+  "version": "1.8.1",
+  "url": "https://raw.githubusercontent.com/SrVerde/reloj-turnos-buckshot/6eb9b2d52a248fb778356a82ac9f85c36fcfd137/RelojTurnos/reloj_turnos.gd",
+  "sha256": "69c9cd5201c9ef4997b7fe4ce3762b45555f5c0cb797166c3e77882c965803bc",
+  "firma": "f420JmXQM86MrD+8/4x8A60+E6noX715EdV52uq36TPFTkYR+g+n9Ucb9wgLm8URymlvS1DI/T7s3H6nwNkz8ariUXTbG2f41DIkPOHTgpWj91FuG4H5zYvDL/BYRfWnauMHfwRg4UUn4CvfvSV4lJmp67iPiDHZraEvWGKTIblhFllNdH6pGSBXCrGKt/eabfI7OZhYiw1buTR2mPGteKcSDgRYoApElnIG6Iw3AVOxUWrwjmum0npRjgtsoNCcWT1gMy8tyiaEZ01oAC1J0px3MpFbf9dGseYEOvAgU94AqUH+u6zM1GH6SU8ktcJ1rnXHPaKaooaDZZ5KxNlwzNDO1MsgYphWu0hZ457NUBy+49+RTza5vJa7IK3wKFG/eXKzT0l0PwPyiEQP1+pAzR25uRfPC1dSyN+RhSzZocnFKE1SENuDTRm181qkpKzQLpEkzdRKGpcO/dgtuwmgNuiSTdV8j4beMjSnH/EjIDZ8qEK8Es5I06BMn/n1U7P7",
+  "notas": "v1.8.1: boton MULTIPLAYER del menu principal en amarillo APG."
 }

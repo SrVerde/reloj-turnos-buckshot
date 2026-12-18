@@ -50,7 +50,7 @@ const CLAVE_LOBBY := "reloj_turnos"
 # El mod consulta este archivo en el GitHub de SrVerde. Solo instala una version
 # si su firma es valida con la clave publica de abajo (la privada solo la tiene
 # SrVerde en su PC) y el contenido descargado coincide con el hash firmado.
-const VERSION_MOD := "1.8.0"
+const VERSION_MOD := "1.8.1"
 const URL_MANIFIESTO := "https://raw.githubusercontent.com/SrVerde/reloj-turnos-buckshot/main/actualizacion.json"
 # Primero se pregunta a la API de GitHub (ve la version nueva al instante).
 # Para no abusar de su limite (60 consultas/hora por conexion):
@@ -1186,6 +1186,11 @@ func _montar_en_escena(esc: Node) -> void:
 	var pausa := esc.get_node_or_null("main ui/in game lobby ui") as Control
 	if pausa != null:
 		_montar_pausa(pausa)
+		return
+	# Menu principal: el boton MULTIPLAYER en amarillo (la entrada a lo del mod).
+	var mp := esc.get_node_or_null("Camera/dialogue UI/menu ui/main screen/button_multiplayer") as Label
+	if mp != null:
+		mp.add_theme_color_override("font_color", AMARILLO)
 
 
 func _montar_lobby(esc: Node, home: Control) -> void:

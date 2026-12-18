@@ -1,4 +1,4 @@
-RELOJ DE TURNOS v1.8.0 - mod para el multijugador de Buckshot Roulette
+RELOJ DE TURNOS v1.8.1 - mod para el multijugador de Buckshot Roulette
 Version del juego: Steam v2.2.0.6 (con otra version el mod se desactiva solo)
 ================================================================
 

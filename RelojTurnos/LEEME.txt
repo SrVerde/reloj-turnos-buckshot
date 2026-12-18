@@ -1,4 +1,4 @@
-RELOJ DE TURNOS v1.7 - mod para el multijugador de Buckshot Roulette
+RELOJ DE TURNOS v1.7.1 - mod para el multijugador de Buckshot Roulette
 Version del juego: Steam v2.2.0.6 (con otra version el mod se desactiva solo)
 ================================================================
 
@@ -22,6 +22,8 @@ QUE HACE
   como un disparo) y pasa el turno. Si era tu ultima vida, quedas fuera; si
   solo queda un jugador, gana la ronda.
 - Arriba a la derecha se ven los relojes de todos.
+- Solo funciona en el menu principal, el lobby y las partidas multijugador.
+  En el modo de un jugador el mod no hace absolutamente nada.
 
 AJUSTES
 En el menu principal y en el lobby, pulsa el boton RELOJ DE TURNOS (abajo a

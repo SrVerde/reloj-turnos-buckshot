@@ -47,7 +47,7 @@ const CLAVE_LOBBY := "reloj_turnos"
 # El mod consulta este archivo en el GitHub de SrVerde. Solo instala una version
 # si su firma es valida con la clave publica de abajo (la privada solo la tiene
 # SrVerde en su PC) y el contenido descargado coincide con el hash firmado.
-const VERSION_MOD := "1.7"
+const VERSION_MOD := "1.7.1"
 const URL_MANIFIESTO := "https://raw.githubusercontent.com/SrVerde/reloj-turnos-buckshot/main/actualizacion.json"
 const PREFIJO_DESCARGAS := "https://raw.githubusercontent.com/SrVerde/reloj-turnos-buckshot/"
 const CLAVE_PUBLICA := """-----BEGIN PUBLIC KEY-----
@@ -64,6 +64,10 @@ BN8TZ+9BWTWuJb78GseCfVgTQNUC0PqET8epoldo7sEjOIP6HvVVbMqBxH03gwaZ
 const MODOS_ACTUALIZACION := ["automaticas", "preguntar", "desactivadas"]
 const NOMBRES_ACTUALIZACION := ["Automaticas", "Preguntar antes", "Desactivadas"]
 const CLAVE_LOBBY_AJUSTES := "reloj_turnos_ajustes"
+# El mod solo trabaja en estas escenas del juego (menu principal, lobby y
+# partida multijugador). En el modo de un jugador y el resto queda dormido:
+# no revisa nodos, no dibuja nada y no escucha teclas.
+const ESCENAS_DEL_MOD := ["menu", "mp_lobby", "mp_main"]   # el de un jugador es "main"
 const SCRIPT_ESTADO_PARTIDA := "MP_GameStateManager.gd"
 const SCRIPT_LOBBY := "MP_LobbyManager.gd"
 # Tecla para abrir el menu (ajuste personal). Muchas apps (Discord...) usan
@@ -196,7 +200,6 @@ func _ready() -> void:
 	gv.version_to_check = VERSION_JUEGO_ESPERADA + ETIQUETA_VERSION
 
 	_crear_interfaz()
-	get_tree().node_added.connect(_al_anadir_nodo)
 	_buscar_actualizacion()
 	print("[reloj_turnos] v", VERSION_MOD, " cargado. Bolsa: ", cfg_bolsa, " s, incremento: ", cfg_incremento, " s, prorroga: ", cfg_prorroga,
 		" s, vidas por penalizacion: ", cfg_vidas)
@@ -362,15 +365,56 @@ func _guardar_config() -> void:
 	ultimo_texto_ajustes = ""   # que el anfitrion vuelva a publicar sus ajustes
 
 
-func _al_anadir_nodo(n: Node) -> void:
+var escena_actual: Node = null
+var escena_activa := false
+var t_rebusqueda := 0.0
+
+# Se llama solo cuando cambia la escena del juego.
+func _al_cambiar_escena(esc: Node) -> void:
+	escena_actual = esc
+	var ruta := str(esc.scene_file_path) if esc != null else ""
+	# Normalmente es "res://scenes/menu.tscn"; si el juego la cargara con el
+	# nombre exportado ("export-<hash>-menu.scn") tambien se reconoce.
+	var nombre := ruta.get_file().get_basename()
+	escena_activa = false
+	for e in ESCENAS_DEL_MOD:
+		if nombre == e or nombre.ends_with("-" + e):
+			escena_activa = true
+	gs = null
+	lobby = null
+	personalizacion = null
+	menu_principal = null
+	_cerrar_menu()
+	puntero_forzado = false
+	if puntito != null:
+		puntito.visible = false
+	capa.visible = escena_activa
+	if escena_activa:
+		_buscar_nodos(esc)
+		t_rebusqueda = 1.0   # una segunda busqueda por si el juego anade nodos despues
+
+
+# Recorre la escena una vez buscando los pocos nodos del juego que usa el mod.
+func _buscar_nodos(raiz: Node) -> void:
+	if raiz == null:
+		return
+	var pendientes: Array[Node] = [raiz]
+	while not pendientes.is_empty():
+		var n: Node = pendientes.pop_back()
+		_revisar_nodo(n)
+		pendientes.append_array(n.get_children())
+
+
+func _revisar_nodo(n: Node) -> void:
 	var s = n.get_script()
 	if s == null:
 		return
 	var ruta := str(s.resource_path)
 	if ruta.ends_with(SCRIPT_ESTADO_PARTIDA):
-		gs = n
-		_reiniciar_partida()
-		_cerrar_menu()
+		if gs != n:
+			gs = n
+			_reiniciar_partida()
+			_cerrar_menu()
 	elif ruta.ends_with(SCRIPT_LOBBY):
 		lobby = n
 	elif ruta.ends_with(SCRIPT_PERSONALIZACION):
@@ -407,6 +451,15 @@ func _reiniciar_partida() -> void:
 func _process(delta: float) -> void:
 	if desactivado:
 		return
+	var esc := get_tree().current_scene
+	if esc != escena_actual:
+		_al_cambiar_escena(esc)
+	if not escena_activa:
+		return   # modo un jugador u otra escena: el mod no hace nada
+	if t_rebusqueda > 0.0:
+		t_rebusqueda -= delta
+		if t_rebusqueda <= 0.0:
+			_buscar_nodos(escena_actual)
 	if gs != null and (not is_instance_valid(gs) or not gs.is_inside_tree()):
 		gs = null
 	if lobby != null and (not is_instance_valid(lobby) or not lobby.is_inside_tree()):
@@ -997,7 +1050,7 @@ func _texto_reglas(a: Dictionary) -> String:
 
 
 func _input(event: InputEvent) -> void:
-	if desactivado or fondo == null:
+	if desactivado or fondo == null or not escena_activa:
 		return
 	var tecla: int = TECLAS.get(cfg_tecla, KEY_NONE)
 	if tecla != KEY_NONE and event is InputEventKey and event.pressed and not event.echo and event.keycode == tecla:

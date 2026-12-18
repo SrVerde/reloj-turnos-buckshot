@@ -20,7 +20,9 @@ Para quitarlo: `RelojTurnos\desinstalar.bat`. Más detalles en [`RelojTurnos/LEE
 
 ## Actualizaciones automáticas (desde la v1.7)
 
-Al abrir el juego, el mod lee [`actualizacion.json`](actualizacion.json). Si hay una versión más nueva, la descarga y queda lista para la próxima vez que abras el juego.
+Al abrir el juego (y al volver al menú, como mucho cada 30 min, o con el botón **Buscar ahora**), el mod lee [`actualizacion.json`](actualizacion.json). Si hay una versión más nueva, la descarga y queda lista para la próxima vez que abras el juego.
+
+Para no abusar del límite de la API de GitHub, cada PC hace como mucho 10 consultas por hora, con al menos 60 s entre ellas. Usa peticiones condicionales (una respuesta "sin cambios" no cuenta para el límite), respeta los avisos de límite de GitHub y, mientras tanto, usa el servidor normal de archivos.
 
 **Solo se instalan versiones firmadas:**
 

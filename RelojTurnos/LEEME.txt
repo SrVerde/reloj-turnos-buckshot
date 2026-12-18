@@ -1,4 +1,4 @@
-RELOJ DE TURNOS v1.7.1 - mod para el multijugador de Buckshot Roulette
+RELOJ DE TURNOS v1.7.2 - mod para el multijugador de Buckshot Roulette
 Version del juego: Steam v2.2.0.6 (con otra version el mod se desactiva solo)
 ================================================================
 
@@ -53,10 +53,15 @@ En el lobby, junto al boton, todos ven las reglas del anfitrion antes de
 empezar.
 
 ACTUALIZACIONES AUTOMATICAS
-Desde la v1.7 el mod se actualiza solo. Al abrir el juego consulta
+Desde la v1.7 el mod se actualiza solo. Al abrir el juego (y al volver al
+menu principal, como mucho cada 30 min) consulta
   https://github.com/SrVerde/reloj-turnos-buckshot
 y si hay una version nueva la descarga y la deja lista para la proxima vez
-que abras el juego (veras "v1.x instalada: reinicia el juego").
+que abras el juego (veras "v1.x instalada: reinicia el juego"). En el menu
+del mod tambien hay un boton "Buscar ahora".
+- Para no abusar de GitHub: cada PC pregunta como mucho 10 veces por hora y
+  con 60 s entre consultas; si no hay cambios GitHub responde "sin cambios"
+  (no cuenta para su limite) y si GitHub pide esperar, el mod espera.
 - Solo instala versiones FIRMADAS con la clave de SrVerde. Si alguien
   cambiara el archivo en GitHub o por el camino, la firma no cuadraria y el
   mod lo ignoraria. La clave publica esta dentro de reloj_turnos.gd.

@@ -47,8 +47,20 @@ const CLAVE_LOBBY := "reloj_turnos"
 # El mod consulta este archivo en el GitHub de SrVerde. Solo instala una version
 # si su firma es valida con la clave publica de abajo (la privada solo la tiene
 # SrVerde en su PC) y el contenido descargado coincide con el hash firmado.
-const VERSION_MOD := "1.7.1"
+const VERSION_MOD := "1.7.2"
 const URL_MANIFIESTO := "https://raw.githubusercontent.com/SrVerde/reloj-turnos-buckshot/main/actualizacion.json"
+# Primero se pregunta a la API de GitHub (ve la version nueva al instante).
+# Para no abusar de su limite (60 consultas/hora por conexion):
+#  - peticiones condicionales (ETag): si no hay cambios, GitHub responde 304
+#    y esa respuesta NO cuenta para el limite;
+#  - como mucho 10 consultas por hora y 60 s entre consultas en cada PC;
+#  - si GitHub dice que se alcanzo el limite, se espera a la hora que indica;
+#  - mientras tanto (o si la API falla) se usa URL_MANIFIESTO, que no tiene
+#    ese limite pero puede tardar unos minutos en mostrar lo nuevo.
+const URL_API_MANIFIESTO := "https://api.github.com/repos/SrVerde/reloj-turnos-buckshot/contents/actualizacion.json?ref=main"
+const API_MAX_POR_HORA := 10
+const API_SEGUNDOS_ENTRE_CONSULTAS := 60
+const SEGUNDOS_ENTRE_REVISIONES_AUTO := 1800
 const PREFIJO_DESCARGAS := "https://raw.githubusercontent.com/SrVerde/reloj-turnos-buckshot/"
 const CLAVE_PUBLICA := """-----BEGIN PUBLIC KEY-----
 MIIBojANBgkqhkiG9w0BAQEFAAOCAY8AMIIBigKCAYEAubQts2WrHVAN+KymQ6+w
@@ -161,6 +173,7 @@ var btn_act: Button
 var lbl_act: Label
 var opt_act: OptionButton
 var lbl_estado_act: Label
+var btn_buscar: Button
 var btn_cerrar: Button
 var opt_tecla: OptionButton
 var pista: Label             # linea con las reglas, abajo a la izquierda en el lobby
@@ -224,24 +237,118 @@ func _version_mayor(a: String, b: String) -> bool:
 	return false
 
 
-func _buscar_actualizacion() -> void:
-	if cfg_actualizaciones == "desactivadas":
-		act_estado = "Busqueda de actualizaciones desactivada."
+var act_buscando := false
+var est := {"etag": "", "manifiesto": "", "consultas_api": [], "bloqueo_hasta": 0, "ultima_revision": 0}
+
+func _ahora() -> int:
+	return int(Time.get_unix_time_from_system())
+
+
+func _ruta_estado() -> String:
+	return get_script().resource_path.get_base_dir().path_join("reloj_turnos_estado.cfg")
+
+
+func _cargar_estado() -> void:
+	var cf := ConfigFile.new()
+	if cf.load(_ruta_estado()) != OK:
 		return
+	for k in est.keys():
+		est[k] = cf.get_value("actualizador", k, est[k])
+
+
+func _guardar_estado() -> void:
+	var cf := ConfigFile.new()
+	for k in est.keys():
+		cf.set_value("actualizador", k, est[k])
+	cf.save(_ruta_estado())
+
+
+# Segundos que faltan para poder volver a preguntar a la API (0 = ya se puede).
+func _espera_api() -> int:
+	var ahora := _ahora()
+	var recientes: Array = []
+	for t in est["consultas_api"]:
+		if int(t) > ahora - 3600:
+			recientes.append(int(t))
+	est["consultas_api"] = recientes
+	var espera := maxi(0, int(est["bloqueo_hasta"]) - ahora)
+	if not recientes.is_empty():
+		espera = maxi(espera, int(recientes.max()) + API_SEGUNDOS_ENTRE_CONSULTAS - ahora)
+	if recientes.size() >= API_MAX_POR_HORA:
+		espera = maxi(espera, int(recientes.min()) + 3600 - ahora)
+	return espera
+
+
+func _buscar_actualizacion(manual := false) -> void:
+	if cfg_actualizaciones == "desactivadas" and not manual:
+		act_estado = "Busqueda automatica desactivada."
+		return
+	if act_buscando or act_descargando or act_instalada != "":
+		return
+	if est["etag"] == "" and est["ultima_revision"] == 0:
+		_cargar_estado()
+	if manual and _espera_api() > 0:
+		return   # el boton ya muestra la cuenta atras
+	est["ultima_revision"] = _ahora()
+	if _espera_api() > 0:
+		_pedir_manifiesto(URL_MANIFIESTO, false)   # sin gastar consultas de la API
+	else:
+		_pedir_manifiesto(URL_API_MANIFIESTO, true)
+
+
+func _pedir_manifiesto(url: String, por_api: bool) -> void:
+	act_buscando = true
 	act_estado = "Buscando actualizaciones..."
+	var cabeceras := PackedStringArray(["User-Agent: RelojTurnos-mod/" + VERSION_MOD])
+	if por_api:
+		cabeceras.append("Accept: application/vnd.github.raw+json")
+		cabeceras.append("X-GitHub-Api-Version: 2022-11-28")
+		if str(est["etag"]) != "" and str(est["manifiesto"]) != "":
+			cabeceras.append("If-None-Match: " + str(est["etag"]))
+		est["consultas_api"].append(_ahora())
+	_guardar_estado()
 	var http := HTTPRequest.new()
 	http.timeout = 15.0
 	add_child(http)
-	http.request_completed.connect(func(resultado, codigo, _cab, cuerpo):
+	http.request_completed.connect(func(resultado, codigo, cab, cuerpo):
 		http.queue_free()
-		_al_recibir_manifiesto(resultado, codigo, cuerpo))
-	if http.request(URL_MANIFIESTO) != OK:
+		_al_recibir_respuesta(por_api, resultado, codigo, cab, cuerpo))
+	if http.request(url, cabeceras) != OK:
+		act_buscando = false
 		act_estado = "No se pudo buscar actualizaciones."
+
+
+func _al_recibir_respuesta(por_api: bool, resultado: int, codigo: int, cab: PackedStringArray, cuerpo: PackedByteArray) -> void:
+	act_buscando = false
+	if por_api:
+		var h := {}
+		for linea in cab:
+			var i := linea.find(":")
+			if i > 0:
+				h[linea.substr(0, i).strip_edges().to_lower()] = linea.substr(i + 1).strip_edges()
+		if resultado == HTTPRequest.RESULT_SUCCESS and codigo == 304 and str(est["manifiesto"]) != "":
+			cuerpo = str(est["manifiesto"]).to_utf8_buffer()   # sin cambios: no cuenta para el limite
+			codigo = 200
+		elif resultado == HTTPRequest.RESULT_SUCCESS and codigo == 200:
+			est["etag"] = str(h.get("etag", ""))
+			est["manifiesto"] = cuerpo.get_string_from_utf8()
+			_guardar_estado()
+		else:
+			if codigo == 403 or codigo == 429:
+				var reset := int(h.get("x-ratelimit-reset", "0"))
+				var reintentar := int(h.get("retry-after", "0"))
+				# Como mucho 1 hora (es lo que dura la ventana del limite de GitHub).
+				est["bloqueo_hasta"] = mini(maxi(reset, _ahora() + maxi(reintentar, 600)), _ahora() + 3600)
+				_guardar_estado()
+				print("[reloj_turnos] La API de GitHub pide esperar; se usa el servidor normal.")
+			_pedir_manifiesto(URL_MANIFIESTO, false)
+			return
+	_al_recibir_manifiesto(resultado, codigo, cuerpo)
 
 
 func _al_recibir_manifiesto(resultado: int, codigo: int, cuerpo: PackedByteArray) -> void:
 	if resultado != HTTPRequest.RESULT_SUCCESS or codigo != 200:
-		act_estado = "No se pudo comprobar si hay actualizaciones (sin conexion?)."
+		act_estado = "No se pudo comprobar (sin conexion?)."
 		print("[reloj_turnos] Actualizaciones: error de red ", resultado, "/", codigo)
 		return
 	var m = JSON.parse_string(cuerpo.get_string_from_utf8())
@@ -250,7 +357,7 @@ func _al_recibir_manifiesto(resultado: int, codigo: int, cuerpo: PackedByteArray
 		return
 	var version := str(m["version"])
 	if not _version_mayor(version, VERSION_MOD):
-		act_estado = "Version %s: al dia." % VERSION_MOD
+		act_estado = "al dia."
 		return
 	if not _firma_valida(version, str(m["sha256"]), str(m["firma"])) \
 			or not str(m["url"]).begins_with(PREFIJO_DESCARGAS):
@@ -262,7 +369,7 @@ func _al_recibir_manifiesto(resultado: int, codigo: int, cuerpo: PackedByteArray
 	if cfg_actualizaciones == "automaticas":
 		_descargar_actualizacion()
 	else:
-		act_estado = "Hay una version nueva: %s." % version
+		act_estado = "hay una version nueva: %s." % version
 
 
 func _firma_valida(version: String, sha256: String, firma_b64: String) -> bool:
@@ -389,6 +496,9 @@ func _al_cambiar_escena(esc: Node) -> void:
 	if puntito != null:
 		puntito.visible = false
 	capa.visible = escena_activa
+	if escena_activa and nombre.ends_with("menu") and escena_actual != null \
+			and _ahora() - int(est["ultima_revision"]) >= SEGUNDOS_ENTRE_REVISIONES_AUTO:
+		_buscar_actualizacion()
 	if escena_activa:
 		_buscar_nodos(esc)
 		t_rebusqueda = 1.0   # una segunda busqueda por si el juego anade nodos despues
@@ -1101,6 +1211,9 @@ func _refrescar_menu() -> void:
 	opt_tecla.select(maxi(0, NOMBRES_TECLA.find(cfg_tecla)))
 	opt_act.select(maxi(0, MODOS_ACTUALIZACION.find(cfg_actualizaciones)))
 	lbl_estado_act.text = "v%s - %s" % [VERSION_MOD, act_estado]
+	var espera := _espera_api()
+	btn_buscar.disabled = act_buscando or act_descargando or act_instalada != "" or espera > 0
+	btn_buscar.text = ("Buscar ahora (%d s)" % espera) if espera > 0 and espera < 3600 else ("Buscar ahora" if espera == 0 else "Buscar mas tarde")
 	_actualizar_textos_tecla()
 	spin_gracia.value = float(a.get("gracia", 0.5))
 
@@ -1355,9 +1468,19 @@ func _crear_menu() -> void:
 	opt_act.item_selected.connect(func(i): _al_cambiar("actualizaciones", MODOS_ACTUALIZACION[i]))
 	fila_act.add_child(opt_act)
 	der.add_child(fila_act)
+	var fila_estado := HBoxContainer.new()
+	fila_estado.add_theme_constant_override("separation", 6)
 	lbl_estado_act = Label.new()
 	_estilo(lbl_estado_act, 9, Color(0.6, 1.0, 0.65, 0.8))
-	der.add_child(lbl_estado_act)
+	lbl_estado_act.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	lbl_estado_act.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	fila_estado.add_child(lbl_estado_act)
+	btn_buscar = _boton("Buscar ahora")
+	btn_buscar.custom_minimum_size = Vector2(110, 20)
+	btn_buscar.add_theme_font_size_override("font_size", 10)
+	btn_buscar.pressed.connect(func(): _buscar_actualizacion(true))
+	fila_estado.add_child(btn_buscar)
+	der.add_child(fila_estado)
 
 	var nota := Label.new()
 	_estilo(nota, 9, Color(1, 1, 1, 0.5))

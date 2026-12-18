@@ -1,7 +1,7 @@
 {
-  "version": "1.7.2",
-  "url": "https://raw.githubusercontent.com/SrVerde/reloj-turnos-buckshot/b9d6ff699547e1f9e1c61eb082badf25055242f5/RelojTurnos/reloj_turnos.gd",
-  "sha256": "ee0614a90386af8ab453ac836ae5f4fd14cebc4ef22695ce5d54421d86bcc7bc",
-  "firma": "C5Fvw9mYejfCOeCKMIrS4urG7H7tgrk20LrlCU4oKyeoFgRoZwgLZuANV7HZR71NTfLdT+gVTNuMpRB1KsG+LB5K85JqcSGPeQvp0H4lqFL7bNAH7SXZPWfOnLrvt1aGGtRlBzOAoDEVwChVtw8cZSl//sfvLnRFG3BCF//sapaWTXT83W5Nn9Fq7dhq4g7XxXCWJKcMSlNfDhsdPQk5bYcSvDwQMXbqBZlIKaYGRwGFdx347sYvsQ4jcM5Al+j4ZL4Y5GAkmmtz9e2zyXsV2Pxqzdlu4Jn4e/WFzjxpathywWmHLriBRPTCl4Geeg0CCyOALPgOqPMQpCqYQX2VeoJjnBRxImP9GExswE0cfDsUeRNswipWVgDzCj/lL5wTs11+bip+stZMt1yN+Ei5EmDPsHn99+VvJHiwy3DlK1vKQ88PeaJJXG/3zHEhSZhNK+drdl3GhyzSHb+8cQJRMiXSeCjp7lTXrpUFY0b5U48KE60BeKUQIUDDvAZN1JXf",
-  "notas": "v1.7.2: busca actualizaciones con la API de GitHub (ve lo nuevo al instante) sin abusar de su limite; revisa al volver al menu y boton Buscar ahora."
+  "version": "1.8.0",
+  "url": "https://raw.githubusercontent.com/SrVerde/reloj-turnos-buckshot/1071d04cc8adb3806df286ff24d8c770b6853aaa/RelojTurnos/reloj_turnos.gd",
+  "sha256": "677e8d5397eacf53c0d9e1744878c830b0fcabe63e45875b80f651db0e0620cc",
+  "firma": "RVQYNn3NZe7lS7xVQnN/frezeD+5PjEb7eCbYDQ1aScMXXnE1Ug2WKpQwYRvLHsGd11wgE4h4jiDgKhXRI6iLLqiHwD4Of+zq6NjhdJps/B0IztpKyNokOl117joAEVcYhD9VjpRo3rHMOQVr1B4ltIToyEnEg2vjXuLZ3HHaOQ0wT0hyundVvljKZdZ4wSdoH4SQc8i3XxCkbjW4OKPW8maaZIFnhSxmkkD6g6oDAAktBfCIAsicvYN0ePh89ha3LXq61nh0YkWDU51XzZoCJh8n2slesPvEVqkLDyQlhfRr+ASmDP9sOhSXJUSwZ9MxPLw2AaCRdIcrt0HauYWILEypCMF0RRSAnsXU4dfMTJd7aIjw3a9tbg1REegGhzdWzzlsLE53mja6BzpUA8i2JT7QwGM+GvspmODhwKY7Y/Aj8vHwbif2ZQlOqy2L4U98VP1VD0swUcJd2NkYiUwBDCSND4d6U4zs5/3ixt9nr36c5lntALSkXbm7YKXwmY3",
+  "notas": "v1.8.0: interfaz con el estilo del juego en amarillo APG; solo dentro del multijugador (fila en el lobby y en el menu de pausa)."
 }
